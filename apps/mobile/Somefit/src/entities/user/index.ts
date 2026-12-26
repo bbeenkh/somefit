@@ -1,1 +1,1 @@
-// TODO: 유저 프로필 데이터 모델
+export { useProfileStore } from './model/profileStore';

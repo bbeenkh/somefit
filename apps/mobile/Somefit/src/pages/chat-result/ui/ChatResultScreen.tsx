@@ -1,9 +1,17 @@
 import React from 'react';
 import { View, ScrollView } from 'react-native';
-import { useNavigation, type NavigationProp } from '@react-navigation/native';
-import { Typography } from '@somefit/core-ui';
+import {
+  useNavigation,
+  useRoute,
+  type NavigationProp,
+  type RouteProp,
+} from '@react-navigation/native';
+import { Typography, Button } from '@somefit/core-ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
+import { usePartnerStore } from '@/entities/partner';
+import { useSituationStore } from '@/entities/situation';
+import { useChatSessionStore } from '@/entities/chat';
 import type { HomeStackParamList } from '@/shared/types';
 
 /** 리포트 한 섹션 */
@@ -14,8 +22,11 @@ interface IResultSection {
   paragraphs: string[];
 }
 
-/** 퍼블리싱용 예시 리포트 (스토리보드 05-chat-result-text 기준) */
-const SAMPLE_SECTIONS: IResultSection[] = [
+/**
+ * 리포트 본문
+ * - 채점·생성은 이번 범위가 아니라 스토리보드(05-chat-result-text) 문구를 그대로 쓴다
+ */
+const RESULT_SECTIONS: IResultSection[] = [
   {
     title: '대화 요약',
     paragraphs: [
@@ -44,58 +55,61 @@ const SAMPLE_SECTIONS: IResultSection[] = [
 ];
 
 /**
- * ChatResultScreen Props
- */
-interface IChatResultScreenProps {
-  /** 대화 상대 이름 */
-  partnerName?: string;
-  /** 대화 맥락 (관계 단계 · 장소) */
-  context?: string;
-  /** 리포트 섹션 목록 */
-  sections?: IResultSection[];
-}
-
-/**
  * # ChatResultScreen
  * ---
- * - 간단설명: 대화가 끝난 뒤 AI가 생성한 궁합 리포트를 보여주는 화면
+ * - 간단설명: 대화가 끝난 뒤 결과 리포트를 보여주는 화면
  * - 제약사항 및 특이사항:
- *   - 퍼블리싱 단계라 리포트는 예시 텍스트이며 실제 생성 결과는 연동 시 주입한다
+ *   - 상대·상황은 세션에서 읽고, 리포트 본문은 고정 문구다 (채점·생성은 별도 티켓)
  *   - 결과 이미지 저장·공유 기능은 별도 티켓
- * ---
- * @param partnerName 대화 상대 이름
- * @param context 대화 맥락
- * @param sections 리포트 섹션 목록
- * ---
- * @example
- * <ChatResultScreen partnerName="서연" context="썸 2주차 · 카페" />
+ *   - 다시 시도는 같은 상대·상황으로 대화만 초기화한다
  */
-function ChatResultScreenBase({
-  partnerName = '서연',
-  context = '썸 2주차 · 카페',
-  sections = SAMPLE_SECTIONS,
-}: IChatResultScreenProps) {
+function ChatResultScreenBase() {
   const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
+  const { params } = useRoute<RouteProp<HomeStackParamList, 'ChatResult'>>();
+  const sessionId = params?.sessionId ?? '';
+
+  const session = useChatSessionStore(state => state.sessions[sessionId]);
+  const reset = useChatSessionStore(state => state.reset);
+  const partner = usePartnerStore(state =>
+    state.partners.find(item => item.id === session?.partnerId),
+  );
+  const situation = useSituationStore(state =>
+    state.situations.find(item => item.id === session?.situationId),
+  );
+
+  if (!session) {
+    return (
+      <View className="flex-1 bg-surface">
+        <AppHeader title="채팅 결과" onBack={() => navigation.goBack()} />
+        <View className="w-full px-gutter py-lg">
+          <Typography variant="caption" className="w-full text-text-secondary">
+            대화 결과를 찾을 수 없어요
+          </Typography>
+        </View>
+      </View>
+    );
+  }
+
+  const partnerName = partner?.name ?? '상대방';
+  const contextLabel = situation
+    ? `${situation.relationship} · ${situation.place}`
+    : '';
 
   return (
     <View className="flex-1 bg-surface">
       <AppHeader
         variant="conversation"
         title="채팅 결과"
-        subtitle={`${partnerName} · ${context}`}
+        subtitle={`${partnerName} · ${contextLabel}`}
         onBack={() => navigation.goBack()}
-        onMore={() => undefined}
       />
 
       <ScrollView contentContainerClassName="gap-md px-gutter pb-lg pt-lg">
-        <Typography variant="caption" className="w-full font-normal">
-          AI 생성 결과 · 예시
-        </Typography>
         <Typography variant="h3" className="w-full text-[18px]">
           {`${partnerName}과의 대화를 돌아봤어요`}
         </Typography>
 
-        {sections.map(section => (
+        {RESULT_SECTIONS.map(section => (
           <View key={section.title} className="w-full gap-sm">
             <Typography variant="detail" className="w-full">
               {section.title}
@@ -112,6 +126,22 @@ function ChatResultScreenBase({
           </View>
         ))}
       </ScrollView>
+
+      <View className="w-full bg-surface px-gutter pb-lg pt-3">
+        <Button
+          variant="primary"
+          size="lg"
+          className="w-full items-center justify-center"
+          onPress={() => {
+            reset(sessionId);
+            navigation.navigate('ChatRoom', { sessionId });
+          }}
+        >
+          <Typography variant="body" className="text-on-primary">
+            다시 시도
+          </Typography>
+        </Button>
+      </View>
     </View>
   );
 }

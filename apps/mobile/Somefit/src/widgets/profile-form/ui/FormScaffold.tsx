@@ -16,6 +16,8 @@ interface IFormScaffoldProps {
   ctaLabel: string;
   /** 하단 고정 버튼 콜백 */
   onSubmit: () => void;
+  /** 하단 고정 버튼 비활성화 여부 (필수 항목 미입력 시) */
+  submitDisabled?: boolean;
   /** 입력 섹션들 */
   children: React.ReactNode;
 }
@@ -31,6 +33,7 @@ interface IFormScaffoldProps {
  * @param guideMessage 말풍선 안내 문구
  * @param ctaLabel 하단 버튼 라벨
  * @param onSubmit 하단 버튼 콜백
+ * @param submitDisabled 하단 버튼 비활성화 여부
  * @param children 입력 섹션들
  */
 export function FormScaffold({
@@ -38,6 +41,7 @@ export function FormScaffold({
   guideMessage,
   ctaLabel,
   onSubmit,
+  submitDisabled = false,
   children,
 }: IFormScaffoldProps) {
   return (
@@ -52,7 +56,10 @@ export function FormScaffold({
         <Button
           variant="primary"
           size="lg"
-          className="w-full items-center justify-center"
+          className={`w-full items-center justify-center ${
+            submitDisabled ? 'opacity-40' : ''
+          }`}
+          disabled={submitDisabled}
           onPress={onSubmit}
         >
           <Typography variant="body" className="text-on-primary">

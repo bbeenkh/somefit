@@ -5,12 +5,14 @@ import {
   IconHome,
   IconUser,
   IconUsers,
+  IconFlame,
   IconSettings,
 } from '@somefit/core-ui';
 import type { AppTabParamList } from '@/shared/types';
 import { HomeStack } from './stacks/HomeStack';
 import { MyInfoStack } from './stacks/MyInfoStack';
 import { PartnerStack } from './stacks/PartnerStack';
+import { SituationStack } from './stacks/SituationStack';
 import { SettingsStack } from './stacks/SettingsStack';
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
@@ -28,6 +30,9 @@ const TAB_ICONS = {
   home: ({ color }: ITabIconProps) => <IconHome size={20} color={color} />,
   myInfo: ({ color }: ITabIconProps) => <IconUser size={20} color={color} />,
   partner: ({ color }: ITabIconProps) => <IconUsers size={20} color={color} />,
+  situation: ({ color }: ITabIconProps) => (
+    <IconFlame size={20} color={color} />
+  ),
   settings: ({ color }: ITabIconProps) => (
     <IconSettings size={20} color={color} />
   ),
@@ -36,7 +41,7 @@ const TAB_ICONS = {
 /**
  * # withNavigator
  * ---
- * - 간단설명: 하단 4탭(홈·내정보·상대방 정보·설정) 네비게이터를 감싸는 HOC
+ * - 간단설명: 하단 5탭(홈·내정보·상대방 정보·상황·설정) 네비게이터를 감싸는 HOC
  * - 제약사항 및 특이사항:
  *   - 각 탭은 내부 Stack Navigator를 포함하며 스택 헤더는 전부 숨긴 상태다
  *   - 탭 아이콘 크기 20px은 스토리보드(BottomNavigation) 스펙을 따른다
@@ -86,6 +91,14 @@ export function withNavigator<P extends Record<string, unknown>>(
           options={{
             tabBarLabel: '상대방 정보',
             tabBarIcon: TAB_ICONS.partner,
+          }}
+        />
+        <Tab.Screen
+          name="SituationTab"
+          component={SituationStack}
+          options={{
+            tabBarLabel: '상황',
+            tabBarIcon: TAB_ICONS.situation,
           }}
         />
         <Tab.Screen

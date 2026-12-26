@@ -9,9 +9,14 @@ jest.mock('react-native-safe-area-context', () => ({
 const mockNavigation = {navigate: jest.fn(), goBack: jest.fn()};
 global.mockNavigation = mockNavigation;
 
+// 라우트 파라미터는 테스트에서 global.mockRoute.params에 직접 넣는다.
+// (clearMocks가 지우지 않으므로 각 테스트의 beforeEach에서 비울 것)
+const mockRoute = {params: {}};
+global.mockRoute = mockRoute;
+
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => mockNavigation,
-  useRoute: () => ({params: {}}),
+  useRoute: () => mockRoute,
   NavigationContainer: ({children}) => children,
   createNavigatorFactory: jest.fn(() => jest.fn(() => ({Navigator: ({children}) => children, Screen: () => null}))),
   createScreenFactory: jest.fn(() => jest.fn()),
@@ -107,4 +112,29 @@ jest.mock('@gorhom/bottom-sheet', () => ({
   default: ({children}) => children,
   BottomSheetView: ({children}) => children,
   BottomSheetBackdrop: () => null,
+}));
+
+jest.mock('@react-native-firebase/analytics', () => ({
+  getAnalytics: jest.fn(() => ({})),
+  logEvent: jest.fn(),
+}));
+
+// 네이티브 날짜 선택기는 누르면 고정 날짜(1996-03-02)를 선택하는 스텁으로 대체한다.
+// 이렇게 해야 "피커가 열렸는지 / 고른 날짜가 필드에 반영되는지"를 테스트할 수 있다.
+const mockDateTimePicker = ({onChange}) => {
+  const React = require('react');
+  const {Pressable, Text} = require('react-native');
+  return React.createElement(
+    Pressable,
+    {
+      accessibilityLabel: '날짜 선택기',
+      onPress: () => onChange({type: 'set'}, new Date(1996, 2, 2)),
+    },
+    React.createElement(Text, null, '날짜 선택기'),
+  );
+};
+
+jest.mock('@react-native-community/datetimepicker', () => ({
+  __esModule: true,
+  default: mockDateTimePicker,
 }));

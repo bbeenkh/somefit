@@ -1,60 +1,53 @@
 import React from 'react';
 import { View, Pressable, ScrollView } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
-import {
-  Typography,
-  Button,
-  Chip,
-  Checkbox,
-  IconChevronDown,
-  colorTokens,
-} from '@somefit/core-ui';
+import { Typography, Button, Chip } from '@somefit/core-ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
+import { getAge } from '@/shared/lib';
+import { useProfileStore } from '@/entities/user';
+import { usePartnerStore } from '@/entities/partner';
+import { useSituationStore } from '@/entities/situation';
+import { useChatSessionStore } from '@/entities/chat';
 import type { AppTabParamList, HomeStackParamList } from '@/shared/types';
-import type {
-  IMyProfileSummary,
-  IRecentResultSummary,
-} from '../types/home.types';
-
-/**
- * HomeScreen Props
- */
-interface IHomeScreenProps {
-  /** 등록된 내 정보. 없으면 등록 안내 카드를 보여준다 */
-  profile?: IMyProfileSummary;
-  /** 최근 대화 결과. 없으면 결과 카드를 숨긴다 */
-  recentResult?: IRecentResultSummary;
-}
 
 /**
  * # HomeScreen
  * ---
- * - 간단설명: 내 정보 요약과 최근 대화 결과를 보여주는 홈 화면
+ * - 간단설명: 내 정보 요약과 최근 대화 결과를 보여주고 대화 시작 동선을 제공하는 홈 화면
  * - 제약사항 및 특이사항:
- *   - 퍼블리싱 단계라 표시 데이터는 props로 주입하며 기본값은 미등록 상태다
- *   - 스토리보드의 CardHeader Tag는 내용이 비어 있는 인스턴스라 구현에서 제외했다
- *   - '연애 스타일 정보 등록하기', '프로필 전체보기'는 2차 기능이라 동선만 두고 비워 뒀다
- * ---
- * @param profile 등록된 내 정보
- * @param recentResult 최근 대화 결과
- * ---
- * @example
- * <HomeScreen profile={{ mbti: 'INFJ', gender: '여성', age: '25세', matchedTypes: ['ENFP'] }} />
+ *   - 내 정보와 상대방 정보가 1개 이상 있어야 대화를 시작할 수 있다
+ *   - 'MBTI와 잘 맞는 유형', '연애 스타일(2차 기능)'은 궁합 계산이 필요해 이번 범위에서 뺐다
  */
-function HomeScreenBase({ profile, recentResult }: IHomeScreenProps) {
+function HomeScreenBase() {
   const tabNavigation = useNavigation<NavigationProp<AppTabParamList>>();
   const stackNavigation = useNavigation<NavigationProp<HomeStackParamList>>();
 
-  const goToMyInfo = () =>
-    tabNavigation.navigate({
-      name: 'MyInfoTab',
-      params: { screen: 'MyInfoStep1' },
-    });
+  const profile = useProfileStore(state => state.profile);
+  const partners = usePartnerStore(state => state.partners);
+  const lastSessionId = useChatSessionStore(state => state.lastSessionId);
+  const lastSession = useChatSessionStore(state =>
+    state.lastSessionId ? state.sessions[state.lastSessionId] : undefined,
+  );
+  const recentPartner = usePartnerStore(state =>
+    state.partners.find(item => item.id === lastSession?.partnerId),
+  );
+  const recentSituation = useSituationStore(state =>
+    state.situations.find(item => item.id === lastSession?.situationId),
+  );
+
+  const goToMyInfo = (screen: 'MyInfo' | 'MyInfoStep1') =>
+    tabNavigation.navigate({ name: 'MyInfoTab', params: { screen } });
+
+  const blockedReason = !profile
+    ? '내 정보를 먼저 등록해 주세요.'
+    : partners.length === 0
+      ? '상대방 정보를 1개 이상 등록해 주세요.'
+      : undefined;
 
   return (
     <View className="flex-1 bg-surface">
-      <AppHeader onMore={() => undefined} />
+      <AppHeader />
 
       <ScrollView contentContainerClassName="gap-md p-gutter">
         {profile ? (
@@ -63,7 +56,12 @@ function HomeScreenBase({ profile, recentResult }: IHomeScreenProps) {
               <Typography variant="caption" className="text-text-secondary">
                 내 정보
               </Typography>
-              <Pressable onPress={goToMyInfo} hitSlop={8}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="내 정보 보기"
+                onPress={() => goToMyInfo('MyInfo')}
+                hitSlop={8}
+              >
                 <Typography variant="detail" className="text-text-secondary">
                   수정
                 </Typography>
@@ -71,7 +69,11 @@ function HomeScreenBase({ profile, recentResult }: IHomeScreenProps) {
             </View>
 
             <View className="w-full flex-row items-center gap-sm pt-3">
-              {[profile.mbti, profile.gender, profile.age].map(item => (
+              {[
+                profile.mbti,
+                profile.gender,
+                `만 ${getAge(profile.birthDate)}세`,
+              ].map(item => (
                 <Chip
                   key={item}
                   variant="subtle"
@@ -80,30 +82,6 @@ function HomeScreenBase({ profile, recentResult }: IHomeScreenProps) {
                   {item}
                 </Chip>
               ))}
-            </View>
-
-            <View className="w-full py-md">
-              <View className="h-px w-full bg-outline" />
-            </View>
-
-            <View className="w-full gap-sm">
-              <Typography
-                variant="caption"
-                className="w-full text-text-secondary"
-              >
-                {`${profile.mbti}와 잘 맞는 유형`}
-              </Typography>
-              <View className="w-full flex-row items-center gap-sm">
-                {profile.matchedTypes.map(type => (
-                  <Chip
-                    key={type}
-                    variant="compliance"
-                    className="border-primary bg-surface"
-                  >
-                    {`${type} ›`}
-                  </Chip>
-                ))}
-              </View>
             </View>
           </View>
         ) : (
@@ -126,7 +104,7 @@ function HomeScreenBase({ profile, recentResult }: IHomeScreenProps) {
               variant="primary"
               size="lg"
               className="w-full items-center justify-center"
-              onPress={goToMyInfo}
+              onPress={() => goToMyInfo('MyInfoStep1')}
             >
               <Typography variant="body" className="text-on-primary">
                 내 정보 등록하기
@@ -135,10 +113,15 @@ function HomeScreenBase({ profile, recentResult }: IHomeScreenProps) {
           </View>
         )}
 
-        {recentResult ? (
+        {lastSession && lastSessionId ? (
           <Pressable
             accessibilityRole="button"
-            onPress={() => stackNavigation.navigate('ChatResult')}
+            accessibilityLabel="최근 대화 결과 보기"
+            onPress={() =>
+              stackNavigation.navigate('ChatResult', {
+                sessionId: lastSessionId,
+              })
+            }
             className="w-full flex-row items-center justify-between rounded-xl border border-outline bg-surface p-gutter active:opacity-80"
           >
             <View className="flex-1">
@@ -146,49 +129,46 @@ function HomeScreenBase({ profile, recentResult }: IHomeScreenProps) {
                 최근 결과
               </Typography>
               <Typography variant="detail" className="mt-1.5">
-                {`${recentResult.partnerMbti} · ${recentResult.partnerName}`}
+                {`${recentPartner?.mbti ?? ''} · ${recentPartner?.name ?? ''}`}
               </Typography>
               <Typography
                 variant="caption"
                 className="mt-1 text-text-secondary"
               >
-                {recentResult.context}
+                {recentSituation
+                  ? `${recentSituation.relationship} · ${recentSituation.place}`
+                  : ''}
               </Typography>
             </View>
-            <View className="flex-row items-center gap-xs">
-              <Typography variant="h2" className="text-text-secondary">
-                {`${recentResult.score}%`}
-              </Typography>
-              <Typography variant="body" className="text-text-secondary">
-                ›
-              </Typography>
-            </View>
+            <Typography variant="body" className="text-text-secondary">
+              ›
+            </Typography>
           </Pressable>
         ) : null}
 
-        {profile ? (
-          <>
-            {/* TODO: 연애 스타일(2차 기능) 등록 화면 연결 */}
-            <View className="h-12 w-full flex-row items-center gap-3">
-              <Checkbox id="dating-style" />
-              <Typography variant="body" className="flex-1">
-                연애 스타일 정보 등록하기
-              </Typography>
-              <Typography
-                variant="caption"
-                className="text-text-secondary underline"
-              >
-                보기
-              </Typography>
-            </View>
-
-            {/* TODO: 프로필 전체보기 펼침 동작 연결 */}
-            <View className="w-full flex-row items-center justify-center gap-xs">
-              <Typography variant="detail">프로필 전체보기</Typography>
-              <IconChevronDown size={20} color={colorTokens.textPrimary} />
-            </View>
-          </>
-        ) : null}
+        <View className="w-full gap-sm">
+          <Button
+            variant="primary"
+            size="lg"
+            className={`w-full items-center justify-center ${
+              blockedReason ? 'opacity-40' : ''
+            }`}
+            disabled={Boolean(blockedReason)}
+            onPress={() => stackNavigation.navigate('ChatPartnerSelect')}
+          >
+            <Typography variant="body" className="text-on-primary">
+              대화 시작하기
+            </Typography>
+          </Button>
+          {blockedReason ? (
+            <Typography
+              variant="caption"
+              className="w-full text-center text-text-secondary"
+            >
+              {blockedReason}
+            </Typography>
+          ) : null}
+        </View>
       </ScrollView>
     </View>
   );

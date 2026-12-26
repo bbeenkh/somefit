@@ -5,6 +5,7 @@
  */
 
 import React from 'react';
+import { Pressable, Text } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 import { AppHeader } from '../AppHeader';
 
@@ -37,6 +38,39 @@ describe('AppHeader', () => {
 
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(onMore).toHaveBeenCalledTimes(1);
+  });
+
+  it('right를 주면 우측에 해당 요소를 보여준다', async () => {
+    const onPress = jest.fn();
+    const { getByLabelText } = await render(
+      <AppHeader
+        right={
+          <Pressable accessibilityLabel="정보 추가하기" onPress={onPress}>
+            <Text>추가</Text>
+          </Pressable>
+        }
+      />,
+    );
+
+    await fireEvent.press(getByLabelText('정보 추가하기'));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('right와 onMore를 함께 주면 right가 우선한다', async () => {
+    const { queryByLabelText, getByLabelText } = await render(
+      <AppHeader
+        onMore={jest.fn()}
+        right={
+          <Pressable accessibilityLabel="정보 추가하기">
+            <Text>추가</Text>
+          </Pressable>
+        }
+      />,
+    );
+
+    expect(getByLabelText('정보 추가하기')).toBeTruthy();
+    expect(queryByLabelText('더보기')).toBeNull();
   });
 
   it('콜백을 주지 않으면 해당 버튼을 렌더하지 않는다', async () => {

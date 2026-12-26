@@ -6,3 +6,6 @@ export {
   DATING_STYLE_OPTIONS,
   JOB_OPTIONS,
 } from './lib/constants';
+export type { ProfileBasicValues } from './ui/ProfileBasicStep';
+export type { ProfileDetailValues } from './ui/ProfileDetailStep';
+export { ProfileFieldList } from './ui/ProfileFieldList';

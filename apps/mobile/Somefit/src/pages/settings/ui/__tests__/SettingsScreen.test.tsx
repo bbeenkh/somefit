@@ -7,8 +7,41 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { SettingsScreen } from '../SettingsScreen';
+import { useProfileStore } from '@/entities/user';
+import { usePartnerStore } from '@/entities/partner';
+import { useSituationStore } from '@/entities/situation';
+import { useChatSessionStore } from '@/entities/chat';
+import type { IProfileFields } from '@/shared/types';
+import { version as appVersion } from '../../../../../package.json';
+
+/** 초기화 대상 데이터 */
+const PROFILE: IProfileFields = {
+  name: '보빈',
+  gender: '여성',
+  birthDate: '1996-03-02',
+  mbti: 'ENFP',
+  job: '직장인',
+  datingStyle: '리드형',
+};
+
+/** 모든 스토어에 데이터를 채운다 */
+function seedAllStores() {
+  useProfileStore.getState().setProfile(PROFILE);
+  const partnerId = usePartnerStore.getState().add(PROFILE);
+  const situationId = useSituationStore
+    .getState()
+    .add({ relationship: '썸 2주차', place: '카페' });
+  useChatSessionStore.getState().createSession(partnerId, situationId);
+}
 
 describe('SettingsScreen', () => {
+  beforeEach(() => {
+    global.mockRoute.params = {};
+    useProfileStore.getState().clear();
+    usePartnerStore.getState().clear();
+    useSituationStore.getState().clear();
+    useChatSessionStore.getState().clear();
+  });
   it('테마 3종을 설명과 함께 보여준다', async () => {
     const { getByText } = await render(<SettingsScreen />);
 
@@ -65,6 +98,33 @@ describe('SettingsScreen', () => {
     const { getByText } = await render(<SettingsScreen />);
 
     expect(getByText('버전 정보')).toBeTruthy();
-    expect(getByText('연동 예정')).toBeTruthy();
+    expect(getByText(`v${appVersion}`)).toBeTruthy();
+  });
+
+  it('초기화를 확정하면 내 정보·상대방·상황·대화가 모두 삭제된다', async () => {
+    seedAllStores();
+
+    const { getByText } = await render(<SettingsScreen />);
+
+    await fireEvent.press(getByText('데이터 초기화'));
+    await fireEvent.press(getByText('확인'));
+
+    expect(useProfileStore.getState().profile).toBeNull();
+    expect(usePartnerStore.getState().partners).toEqual([]);
+    expect(useSituationStore.getState().situations).toEqual([]);
+    expect(useChatSessionStore.getState().lastSessionId).toBeNull();
+  });
+
+  it('초기화를 취소하면 데이터가 남는다', async () => {
+    seedAllStores();
+
+    const { getByText } = await render(<SettingsScreen />);
+
+    await fireEvent.press(getByText('데이터 초기화'));
+    await fireEvent.press(getByText('취소'));
+
+    expect(useProfileStore.getState().profile).not.toBeNull();
+    expect(usePartnerStore.getState().partners).toHaveLength(1);
+    expect(useSituationStore.getState().situations).toHaveLength(1);
   });
 });

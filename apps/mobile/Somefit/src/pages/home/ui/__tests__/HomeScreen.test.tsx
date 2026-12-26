@@ -1,79 +1,114 @@
 /**
  * # HomeScreen 테스트
  * ---
- * - 간단설명: 내 정보 미등록/등록 두 상태와 각 진입 동선 검증
+ * - 간단설명: 내 정보 요약/빈 상태, 대화 시작 가드, 최근 결과 카드 검증
  */
 
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
-import { HomeScreen } from '../HomeScreen';
+import { HomeScreen } from '@/pages/home';
+import { useProfileStore } from '@/entities/user';
+import { usePartnerStore } from '@/entities/partner';
+import { useSituationStore } from '@/entities/situation';
+import { useChatSessionStore } from '@/entities/chat';
+import type { IProfileFields } from '@/shared/types';
 
-const PROFILE = {
-  mbti: 'INFJ',
+/** 저장된 내 정보 */
+const PROFILE: IProfileFields = {
+  name: '보빈',
   gender: '여성',
-  age: '25세',
-  matchedTypes: ['ENFP', 'ENTP'],
+  birthDate: '1996-03-02',
+  mbti: 'ENFP',
+  job: '직장인',
+  datingStyle: '리드형',
 };
 
-const RECENT_RESULT = {
-  partnerName: '서연',
-  partnerMbti: 'ENFP',
-  context: '썸 2주차 · 카페',
-  score: 54,
-};
+/** 상대방 입력값 */
+const PARTNER: IProfileFields = { ...PROFILE, name: '서연', mbti: 'INFJ' };
 
 describe('HomeScreen', () => {
+  beforeEach(() => {
+    global.mockRoute.params = {};
+    useProfileStore.getState().clear();
+    usePartnerStore.getState().clear();
+    useSituationStore.getState().clear();
+    useChatSessionStore.getState().clear();
+  });
+
   it('내 정보가 없으면 등록 안내 카드를 보여준다', async () => {
     const { getByText } = await render(<HomeScreen />);
 
     expect(getByText('아직 등록된 정보가 없어요')).toBeTruthy();
-    expect(getByText('기본 정보를 등록해야 채팅이 가능해요.')).toBeTruthy();
     expect(getByText('내 정보 등록하기')).toBeTruthy();
   });
 
-  it('등록 버튼을 누르면 내 정보 입력 1단계로 이동한다', async () => {
+  it('내 정보가 있으면 MBTI·성별·나이 요약을 보여준다', async () => {
+    useProfileStore.getState().setProfile(PROFILE);
+
+    const { getByText, queryByText } = await render(<HomeScreen />);
+
+    expect(getByText('ENFP')).toBeTruthy();
+    expect(getByText('여성')).toBeTruthy();
+    expect(getByText(/^만 \d+세$/)).toBeTruthy();
+    expect(queryByText('내 정보 등록하기')).toBeNull();
+  });
+
+  it('내 정보가 없으면 대화를 시작할 수 없다', async () => {
+    usePartnerStore.getState().add(PARTNER);
+
     const { getByText } = await render(<HomeScreen />);
 
-    await fireEvent.press(getByText('내 정보 등록하기'));
+    expect(getByText('내 정보를 먼저 등록해 주세요.')).toBeTruthy();
 
-    expect(global.mockNavigation.navigate).toHaveBeenCalledWith({
-      name: 'MyInfoTab',
-      params: { screen: 'MyInfoStep1' },
-    });
+    await fireEvent.press(getByText('대화 시작하기'));
+
+    expect(global.mockNavigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('내 정보가 있으면 요약 칩과 잘 맞는 유형을 보여준다', async () => {
-    const { getByText, queryByText } = await render(
-      <HomeScreen profile={PROFILE} />,
-    );
+  it('상대방이 없으면 대화를 시작할 수 없다', async () => {
+    useProfileStore.getState().setProfile(PROFILE);
 
-    expect(getByText('INFJ')).toBeTruthy();
-    expect(getByText('여성')).toBeTruthy();
-    expect(getByText('25세')).toBeTruthy();
-    expect(getByText('INFJ와 잘 맞는 유형')).toBeTruthy();
-    expect(getByText('ENFP ›')).toBeTruthy();
-    expect(getByText('ENTP ›')).toBeTruthy();
-    expect(queryByText('아직 등록된 정보가 없어요')).toBeNull();
+    const { getByText } = await render(<HomeScreen />);
+
+    expect(getByText('상대방 정보를 1개 이상 등록해 주세요.')).toBeTruthy();
+
+    await fireEvent.press(getByText('대화 시작하기'));
+
+    expect(global.mockNavigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('최근 결과가 있으면 상대와 점수를 보여준다', async () => {
-    const { getByText } = await render(
-      <HomeScreen profile={PROFILE} recentResult={RECENT_RESULT} />,
-    );
+  it('내 정보와 상대방이 모두 있으면 상대 선택으로 이동한다', async () => {
+    useProfileStore.getState().setProfile(PROFILE);
+    usePartnerStore.getState().add(PARTNER);
 
-    expect(getByText('최근 결과')).toBeTruthy();
-    expect(getByText('ENFP · 서연')).toBeTruthy();
+    const { getByText } = await render(<HomeScreen />);
+
+    await fireEvent.press(getByText('대화 시작하기'));
+
+    expect(global.mockNavigation.navigate).toHaveBeenCalledWith(
+      'ChatPartnerSelect',
+    );
+  });
+
+  it('최근 대화가 있으면 결과 카드를 보여주고 누르면 결과로 이동한다', async () => {
+    useProfileStore.getState().setProfile(PROFILE);
+    const partnerId = usePartnerStore.getState().add(PARTNER);
+    const situationId = useSituationStore
+      .getState()
+      .add({ relationship: '썸 2주차', place: '카페' });
+    const sessionId = useChatSessionStore
+      .getState()
+      .createSession(partnerId, situationId);
+
+    const { getByText, getByLabelText } = await render(<HomeScreen />);
+
+    expect(getByText('INFJ · 서연')).toBeTruthy();
     expect(getByText('썸 2주차 · 카페')).toBeTruthy();
-    expect(getByText('54%')).toBeTruthy();
-  });
 
-  it('최근 결과를 누르면 결과 화면으로 이동한다', async () => {
-    const { getByText } = await render(
-      <HomeScreen profile={PROFILE} recentResult={RECENT_RESULT} />,
-    );
+    await fireEvent.press(getByLabelText('최근 대화 결과 보기'));
 
-    await fireEvent.press(getByText('ENFP · 서연'));
-
-    expect(global.mockNavigation.navigate).toHaveBeenCalledWith('ChatResult');
+    expect(global.mockNavigation.navigate).toHaveBeenCalledWith('ChatResult', {
+      sessionId,
+    });
   });
 });

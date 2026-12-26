@@ -1,20 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Typography } from '@somefit/core-ui';
-
-/**
- * 대화 메시지 한 건
- */
-export interface IChatMessageItem {
-  /** 식별자 */
-  id: string;
-  /** 메시지 본문 */
-  text: string;
-  /** 표시용 시각 (예: '오후 3:18') */
-  time: string;
-  /** 내가 보낸 메시지인지 여부 */
-  mine: boolean;
-}
+import type { IChatMessageItem } from '@/entities/chat';
 
 /**
  * # ChatBubble

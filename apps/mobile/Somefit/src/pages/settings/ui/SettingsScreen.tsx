@@ -8,6 +8,12 @@ import {
 } from '@somefit/core-ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
+import { useProfileStore } from '@/entities/user';
+import { usePartnerStore } from '@/entities/partner';
+import { useSituationStore } from '@/entities/situation';
+import { useChatSessionStore } from '@/entities/chat';
+// ponytail: JS 번들 버전. 네이티브 빌드 버전과 어긋날 수 있어 FB-16 버전 단일화 후 교체
+import { version as APP_VERSION } from '../../../../package.json';
 
 /**
  * 테마 설정 값
@@ -82,12 +88,16 @@ function FootNote({ children }: { children: string }) {
  * ---
  * - 간단설명: 테마 선택, 데이터 초기화, 앱 정보를 다루는 설정 화면
  * - 제약사항 및 특이사항:
- *   - 퍼블리싱 단계라 테마 선택은 화면 로컬 상태로만 유지되며 실제 테마 전환은 적용하지 않는다
- *   - 데이터 초기화도 경고 노출까지만 하고 실제 삭제는 저장소 연동 시 붙인다
+ *   - 테마 선택은 화면 로컬 상태로만 유지된다. 실제 테마 전환은 다크 팔레트가 없어 별도 티켓
+ *   - 데이터 초기화는 내 정보·상대방·상황·대화 스토어를 모두 비운다
  */
 function SettingsScreenBase() {
   const [theme, setTheme] = useState<THEME_MODE>(THEME_MODE.WHITE);
   const [resetWarningVisible, setResetWarningVisible] = useState(false);
+  const clearProfile = useProfileStore(state => state.clear);
+  const clearPartners = usePartnerStore(state => state.clear);
+  const clearSituations = useSituationStore(state => state.clear);
+  const clearSessions = useChatSessionStore(state => state.clear);
 
   return (
     <View className="flex-1 bg-surface">
@@ -172,10 +182,10 @@ function SettingsScreenBase() {
               버전 정보
             </Typography>
             <Typography variant="caption" className="text-text-sub">
-              연동 예정
+              {`v${APP_VERSION}`}
             </Typography>
           </View>
-          <FootNote>실제 앱 버전은 앱 연동 시 표시됩니다.</FootNote>
+          <FootNote>현재 설치된 앱 버전이에요.</FootNote>
         </View>
       </ScrollView>
 
@@ -190,8 +200,13 @@ function SettingsScreenBase() {
         confirmLabel="확인"
         onClose={() => setResetWarningVisible(false)}
         onCancel={() => setResetWarningVisible(false)}
-        // TODO: 저장소 연동 시 실제 초기화 처리 연결
-        onConfirm={() => setResetWarningVisible(false)}
+        onConfirm={() => {
+          setResetWarningVisible(false);
+          clearProfile();
+          clearPartners();
+          clearSituations();
+          clearSessions();
+        }}
       >
         <Typography variant="caption" className="w-full text-danger">
           삭제한 데이터는 복구할 수 없어요.

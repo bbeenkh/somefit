@@ -20,6 +20,8 @@ interface IAppHeaderProps {
   onBack?: () => void;
   /** 더보기 콜백. 주지 않으면 버튼을 렌더하지 않는다 */
   onMore?: () => void;
+  /** 우측 커스텀 요소 (정보 추가하기 등). 주면 더보기 대신 이것을 렌더한다 */
+  right?: React.ReactNode;
   /** 상단바 변형. 'conversation'은 대화 화면용 64px 높이 + 하단 보더 (기본값: 'plain') */
   variant?: 'plain' | 'conversation';
 }
@@ -37,17 +39,20 @@ interface IAppHeaderProps {
  * @param subtitle 제목 아래 보조 설명
  * @param onBack 뒤로가기 콜백
  * @param onMore 더보기 콜백
+ * @param right 우측 커스텀 요소 (더보기보다 우선)
  * @param variant 상단바 변형 ('plain' | 'conversation')
  * ---
  * @example
  * <AppHeader onMore={openMenu} />
  * <AppHeader title="서연" subtitle="썸 2주차 · 카페" onBack={goBack} />
+ * <AppHeader right={<AddButton onPress={add} />} />
  */
 export function AppHeader({
   title,
   subtitle,
   onBack,
   onMore,
+  right,
   variant = 'plain',
 }: IAppHeaderProps) {
   const insets = useSafeAreaInsets();
@@ -90,8 +95,9 @@ export function AppHeader({
         )}
       </View>
 
-      <View className="w-10 items-end">
-        {onMore ? (
+      <View className="min-w-10 items-end">
+        {right}
+        {!right && onMore ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="더보기"

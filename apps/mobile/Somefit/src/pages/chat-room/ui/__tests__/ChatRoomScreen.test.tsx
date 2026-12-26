@@ -1,63 +1,144 @@
 /**
  * # ChatRoomScreen 테스트
  * ---
- * - 간단설명: 대화 진행 중 상태와 종료 상태의 하단 영역 전환 검증
+ * - 간단설명: 세션 연결, 전송 동작, 턴 표시, 10턴 종료 전환 검증
  */
 
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
-import { ChatRoomScreen } from '../ChatRoomScreen';
+import { ChatRoomScreen } from '@/pages/chat-room';
+import { usePartnerStore } from '@/entities/partner';
+import { useSituationStore } from '@/entities/situation';
+import { useChatSessionStore, MAX_CHAT_TURN } from '@/entities/chat';
+import type { IProfileFields } from '@/shared/types';
+
+/** 테스트용 상대방 */
+const PARTNER: IProfileFields = {
+  name: '서연',
+  gender: '여성',
+  birthDate: '1997-07-11',
+  mbti: 'ENFP',
+  job: '전문직',
+  datingStyle: '맞춤형',
+};
+
+/** 상대방 + 상황 + 세션을 만들고 라우트 파라미터를 맞춘다 */
+function setupSession() {
+  const partnerId = usePartnerStore.getState().add(PARTNER);
+  const situationId = useSituationStore
+    .getState()
+    .add({ relationship: '썸 2주차', place: '카페' });
+  const sessionId = useChatSessionStore
+    .getState()
+    .createSession(partnerId, situationId);
+  global.mockRoute.params = { sessionId };
+  return sessionId;
+}
 
 describe('ChatRoomScreen', () => {
-  it('상대 정보와 대화 상태를 상단에 보여준다', async () => {
+  beforeEach(() => {
+    global.mockRoute.params = {};
+    usePartnerStore.getState().clear();
+    useSituationStore.getState().clear();
+    useChatSessionStore.getState().clear();
+  });
+
+  it('상단에 대화 상대와 상황을 보여준다', async () => {
+    setupSession();
+
     const { getByText } = await render(<ChatRoomScreen />);
 
     expect(getByText('서연')).toBeTruthy();
     expect(getByText('썸 2주차 · 카페')).toBeTruthy();
-    expect(getByText('서로의 취향을 알아가는 중')).toBeTruthy();
   });
 
-  it('주고받은 메시지를 시각과 함께 보여준다', async () => {
+  it('새 대화는 메시지 없이 0턴으로 시작한다', async () => {
+    setupSession();
+
     const { getByText } = await render(<ChatRoomScreen />);
 
-    expect(getByText('오늘 카페 분위기 진짜 좋다 ☺️')).toBeTruthy();
-    expect(getByText('그러게. 서연이 좋아할 것 같아서 골랐어.')).toBeTruthy();
-    expect(getByText('오후 3:18')).toBeTruthy();
+    expect(getByText(`0 / ${MAX_CHAT_TURN}턴`)).toBeTruthy();
   });
 
-  it('진행 중에는 입력창과 전송 버튼을 보여준다', async () => {
-    const { getByPlaceholderText, getByText, queryByText } = await render(
+  it('빈 입력이면 전송되지 않는다', async () => {
+    const sessionId = setupSession();
+
+    const { getByText } = await render(<ChatRoomScreen />);
+
+    await fireEvent.press(getByText('전송'));
+
+    expect(
+      useChatSessionStore.getState().findById(sessionId)?.messages,
+    ).toEqual([]);
+  });
+
+  it('메시지를 전송하면 내 말풍선과 상대 응답이 쌓인다', async () => {
+    const sessionId = setupSession();
+
+    const { getByText, getByPlaceholderText } = await render(
       <ChatRoomScreen />,
     );
 
-    expect(getByPlaceholderText('메시지를 입력하세요')).toBeTruthy();
-    expect(getByText('전송')).toBeTruthy();
-    expect(queryByText('결과 확인하기')).toBeNull();
+    await fireEvent.changeText(
+      getByPlaceholderText('메시지를 입력하세요'),
+      '안녕!',
+    );
+    await fireEvent.press(getByText('전송'));
+
+    const session = useChatSessionStore.getState().findById(sessionId);
+    expect(session?.messages).toHaveLength(2);
+    expect(session?.messages[0]).toMatchObject({ text: '안녕!', mine: true });
+    expect(session?.messages[1]?.mine).toBe(false);
+    expect(getByText('안녕!')).toBeTruthy();
   });
 
-  it('대화가 끝나면 입력창 대신 결과 확인 버튼을 보여준다', async () => {
-    const { getByText, queryByPlaceholderText } = await render(
-      <ChatRoomScreen completed />,
+  it('전송할 때마다 턴 수가 올라간다', async () => {
+    setupSession();
+
+    const { getByText, getByPlaceholderText } = await render(
+      <ChatRoomScreen />,
     );
 
-    expect(getByText('결과 확인하기')).toBeTruthy();
+    await fireEvent.changeText(
+      getByPlaceholderText('메시지를 입력하세요'),
+      '안녕!',
+    );
+    await fireEvent.press(getByText('전송'));
+
+    expect(getByText(`1 / ${MAX_CHAT_TURN}턴`)).toBeTruthy();
+  });
+
+  it('10턴을 채우면 입력창 대신 결과 확인 버튼이 나온다', async () => {
+    const sessionId = setupSession();
+    for (let i = 0; i < MAX_CHAT_TURN; i += 1) {
+      useChatSessionStore
+        .getState()
+        .appendMessage(sessionId, { text: `내 말 ${i}`, mine: true });
+    }
+
+    const { getByText, queryByText, queryByPlaceholderText } = await render(
+      <ChatRoomScreen />,
+    );
+
     expect(queryByPlaceholderText('메시지를 입력하세요')).toBeNull();
+    expect(queryByText('전송')).toBeNull();
+    expect(getByText('결과 확인하기')).toBeTruthy();
   });
 
-  it('대화가 끝나면 상태 문구도 완료 문구로 바뀐다', async () => {
-    const { getByText, queryByText } = await render(
-      <ChatRoomScreen completed />,
-    );
+  it('결과 확인을 누르면 결과 화면으로 이동한다', async () => {
+    const sessionId = setupSession();
+    for (let i = 0; i < MAX_CHAT_TURN; i += 1) {
+      useChatSessionStore
+        .getState()
+        .appendMessage(sessionId, { text: `내 말 ${i}`, mine: true });
+    }
 
-    expect(getByText('대화가 완료되었어요')).toBeTruthy();
-    expect(queryByText('서로의 취향을 알아가는 중')).toBeNull();
-  });
-
-  it('결과 확인하기를 누르면 결과 화면으로 이동한다', async () => {
-    const { getByText } = await render(<ChatRoomScreen completed />);
+    const { getByText } = await render(<ChatRoomScreen />);
 
     await fireEvent.press(getByText('결과 확인하기'));
 
-    expect(global.mockNavigation.navigate).toHaveBeenCalledWith('ChatResult');
+    expect(global.mockNavigation.navigate).toHaveBeenCalledWith('ChatResult', {
+      sessionId,
+    });
   });
 });
