@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { ChatService } from './chat.service';
-import type { IChatMessage } from '@somefit/types';
+import type { IChatMessage, IChatRoleplayContext } from '@somefit/types';
 
 const mockGenerateContent = vi.fn();
 
@@ -18,12 +18,10 @@ describe('ChatService', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    vi.stubEnv('GEMINI_API_KEY', 'test-api-key');
 
     const module = await Test.createTestingModule({
-      providers: [
-        ChatService,
-        { provide: 'GEMINI_API_KEY', useValue: 'test-api-key' },
-      ],
+      providers: [ChatService],
     }).compile();
 
     service = module.get(ChatService);
@@ -77,6 +75,42 @@ describe('ChatService', () => {
       const result = await service.chat(messages, 'nonexistent');
 
       expect(result.role).toBe('model');
+    });
+
+    it('롤플레이 설정이 있으면 상대·상황을 프롬프트에 담는다', async () => {
+      const messages: IChatMessage[] = [{ role: 'user', content: '안녕' }];
+      const context: IChatRoleplayContext = {
+        partner: {
+          name: '서연',
+          gender: '여성',
+          age: 28,
+          mbti: 'ENFP',
+          job: '전문직',
+          datingStyle: '맞춤형',
+        },
+        relationship: '썸 2주차',
+        place: '카페',
+      };
+
+      mockGenerateContent.mockResolvedValue({
+        response: { text: () => '오늘 카페 좋다' },
+      });
+
+      await service.chat(messages, 'default', context);
+
+      const systemPrompt =
+        mockGenerateContent.mock.calls[0]![0].contents[0].parts[0].text;
+      expect(systemPrompt).toContain('서연');
+      expect(systemPrompt).toContain('썸 2주차');
+      expect(systemPrompt).toContain('카페');
+    });
+
+    it('GEMINI_API_KEY가 없으면 예외를 던진다', async () => {
+      vi.stubEnv('GEMINI_API_KEY', '');
+
+      await expect(
+        service.chat([{ role: 'user', content: '안녕' }], 'default'),
+      ).rejects.toThrow('GEMINI_API_KEY');
     });
 
     it('Gemini API 에러 시 예외를 던진다', async () => {

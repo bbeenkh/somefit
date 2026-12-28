@@ -15,5 +15,7 @@ export {
 export {
   chatMessageSchema,
   chatRequestSchema,
+  chatRoleplayProfileSchema,
+  chatRoleplayContextSchema,
   type ChatRequestSchema,
 } from './chat.js';

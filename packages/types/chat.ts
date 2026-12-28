@@ -28,6 +28,8 @@ export interface IChatRequest {
   messages: IChatMessage[];
   /** 페르소나 키 (기본값: 'default') */
   persona?: string;
+  /** 롤플레이 설정 (있으면 persona 대신 사용) */
+  context?: IChatRoleplayContext;
 }
 
 /**
@@ -38,4 +40,49 @@ export interface IChatRequest {
 export interface IChatResponse {
   /** AI 응답 메시지 */
   message: IChatMessage;
+}
+
+/**
+ * # IChatRoleplayProfile
+ * ---
+ * - 간단설명: 롤플레이에 쓰는 인물 정보 (상대방 또는 사용자)
+ * - 제약사항: 생년월일 대신 나이만 보낸다 (프롬프트에 필요한 값만 전달)
+ */
+export interface IChatRoleplayProfile {
+  /** 이름 */
+  name: string;
+  /** 성별 */
+  gender: string;
+  /** 만 나이 */
+  age: number;
+  /** MBTI 16유형 */
+  mbti: string;
+  /** 직업군 */
+  job: string;
+  /** 연애 스타일 */
+  datingStyle: string;
+}
+
+/**
+ * # IChatRoleplayContext
+ * ---
+ * - 간단설명: 연애 시뮬레이션 대화의 상대·상황 설정
+ * - 제약사항: 이 값이 있으면 서버가 persona 키 대신 롤플레이 프롬프트를 만든다
+ * ---
+ * @example
+ * const context: IChatRoleplayContext = {
+ *   partner: { name: '서연', gender: '여성', age: 28, mbti: 'ENFP', job: '전문직', datingStyle: '맞춤형' },
+ *   relationship: '썸 2주차',
+ *   place: '카페',
+ * }
+ */
+export interface IChatRoleplayContext {
+  /** 연기할 상대방 정보 */
+  partner: IChatRoleplayProfile;
+  /** 사용자 정보 (내 정보 미등록 시 생략) */
+  me?: IChatRoleplayProfile;
+  /** 관계 단계 */
+  relationship: string;
+  /** 대화 장소 */
+  place: string;
 }

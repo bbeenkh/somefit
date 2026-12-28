@@ -13,6 +13,42 @@ export const chatMessageSchema = z.object({
 });
 
 /**
+ * # chatRoleplayProfileSchema
+ * ---
+ * - 간단설명: 롤플레이 인물 정보 검증 스키마
+ */
+export const chatRoleplayProfileSchema = z.object({
+  /** 이름 */
+  name: z.string().min(1),
+  /** 성별 */
+  gender: z.string().min(1),
+  /** 만 나이 */
+  age: z.number().int().min(0).max(120),
+  /** MBTI 16유형 */
+  mbti: z.string().min(1),
+  /** 직업군 */
+  job: z.string().min(1),
+  /** 연애 스타일 */
+  datingStyle: z.string().min(1),
+});
+
+/**
+ * # chatRoleplayContextSchema
+ * ---
+ * - 간단설명: 연애 시뮬레이션 롤플레이 설정 검증 스키마
+ */
+export const chatRoleplayContextSchema = z.object({
+  /** 연기할 상대방 정보 */
+  partner: chatRoleplayProfileSchema,
+  /** 사용자 정보 */
+  me: chatRoleplayProfileSchema.optional(),
+  /** 관계 단계 */
+  relationship: z.string().min(1),
+  /** 대화 장소 */
+  place: z.string().min(1),
+});
+
+/**
  * # chatRequestSchema
  * ---
  * - 간단설명: 챗봇 API 요청 바디 검증 스키마
@@ -24,6 +60,8 @@ export const chatRequestSchema = z
     messages: z.array(chatMessageSchema).min(1),
     /** 페르소나 키 (기본값: 'default') */
     persona: z.string().optional().default('default'),
+    /** 롤플레이 설정 (있으면 persona 대신 사용) */
+    context: chatRoleplayContextSchema.optional(),
   })
   .refine(data => data.messages[data.messages.length - 1]!.role === 'user', {
     message: '마지막 메시지는 반드시 사용자(user) 메시지여야 합니다',

@@ -1,11 +1,8 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Inject, Post } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { chatRequestSchema } from '@somefit/schemas';
 import type { ApiResponse } from '../../common/types/api-response';
 import type { IChatResponse } from '@somefit/types';
-
-// ponytail: tsx가 emitDecoratorMetadata를 지원하지 않아 DI 불가, 직접 생성
-const chatService = new ChatService();
 
 /**
  * # ChatController
@@ -15,6 +12,9 @@ const chatService = new ChatService();
  */
 @Controller('api/chat')
 export class ChatController {
+  // tsx가 emitDecoratorMetadata를 지원하지 않아 토큰을 직접 지정해 주입한다
+  constructor(@Inject(ChatService) private readonly chatService: ChatService) {}
+
   /**
    * # POST /api/chat
    * ---
@@ -24,8 +24,8 @@ export class ChatController {
    */
   @Post()
   async chat(@Body() body: unknown): Promise<ApiResponse<IChatResponse>> {
-    const { messages, persona } = chatRequestSchema.parse(body);
-    const response = await chatService.chat(messages, persona);
+    const { messages, persona, context } = chatRequestSchema.parse(body);
+    const response = await this.chatService.chat(messages, persona, context);
 
     return {
       success: true,

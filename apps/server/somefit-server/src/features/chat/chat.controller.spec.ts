@@ -40,6 +40,7 @@ describe('ChatController', () => {
       expect(mockChatService.chat).toHaveBeenCalledWith(
         [{ role: 'user', content: '안녕' }],
         'default',
+        undefined,
       );
     });
 
@@ -57,6 +58,7 @@ describe('ChatController', () => {
       expect(mockChatService.chat).toHaveBeenCalledWith(
         [{ role: 'user', content: '테스트' }],
         'default',
+        undefined,
       );
     });
   });
