@@ -1,12 +1,6 @@
 import React, { useRef, useState } from 'react';
-import {
-  View,
-  ScrollView,
-  TextInput,
-  Pressable,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { View, ScrollView, TextInput, Pressable } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import {
   useNavigation,
   useRoute,
@@ -49,8 +43,9 @@ const FAILED_MESSAGE = '답장을 받지 못했어요. 다시 보내보세요.';
  *   - 응답을 기다리는 동안에는 추가 전송을 막고, 실패하면 안내 문구를 보여준다
  *   - 10턴을 채우면 입력창이 결과 확인 버튼으로 바뀐다
  *   - 빈 메시지는 전송되지 않는다
- *   - 키보드 보정은 iOS만 padding으로 처리한다. Android는 매니페스트의
- *     windowSoftInputMode="adjustResize"가 창을 줄이므로 이중 보정을 피해 끈다
+ *   - 키보드 보정은 react-native-keyboard-controller의 KeyboardAvoidingView를 쓴다.
+ *     targetSdk 36은 edge-to-edge가 강제라 매니페스트 adjustResize가 무효이고,
+ *     RN 기본 KeyboardAvoidingView는 Android에서 패딩을 0으로 계산해 동작하지 않는다
  */
 function ChatRoomScreenBase() {
   const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
@@ -108,10 +103,7 @@ function ChatRoomScreenBase() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <AppHeader
         variant="conversation"
         title={partner?.name ?? '대화'}

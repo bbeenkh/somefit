@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, ScrollView } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Typography, Button } from '@/shared/ui';
 import { StepProgress } from '@/shared/ui/StepProgress';
 import { GuideBubble } from '@/shared/ui/GuideBubble';
@@ -28,6 +29,10 @@ interface IFormScaffoldProps {
  * - 간단설명: 진행 표시 + 마스코트 안내 + 입력 영역 + 하단 고정 CTA로 이루어진 입력 화면 골격
  * - 제약사항 및 특이사항:
  *   - 전체 단계 수는 스토리보드 기준 2단계로 고정이다
+ *   - 키보드가 뜨면 하단 CTA가 가리므로 react-native-keyboard-controller로 보정한다.
+ *     targetSdk 36은 edge-to-edge가 강제라 매니페스트 adjustResize가 무효이고,
+ *     RN 기본 KeyboardAvoidingView는 Android에서 패딩을 0으로 계산해 동작하지 않는다
+ *   - 배경색은 withLayout이 이미 surface로 깔아준다
  * ---
  * @param currentStep 현재 단계
  * @param guideMessage 말풍선 안내 문구
@@ -45,8 +50,11 @@ export function FormScaffold({
   children,
 }: IFormScaffoldProps) {
   return (
-    <View className="flex-1 bg-surface">
-      <ScrollView contentContainerClassName="gap-md px-gutter pb-lg pt-lg">
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="gap-md px-gutter pb-lg pt-lg"
+      >
         <StepProgress currentStep={currentStep} totalSteps={2} />
         <GuideBubble message={guideMessage} />
         {children}
@@ -67,6 +75,6 @@ export function FormScaffold({
           </Typography>
         </Button>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
