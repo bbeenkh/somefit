@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-Bundle id/App id: com.bnsoft.somefit
+Bundle id/App id: com.bnlab.somefit
 
 # Project Summary
 
