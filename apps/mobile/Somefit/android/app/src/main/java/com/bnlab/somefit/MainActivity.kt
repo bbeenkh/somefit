@@ -1,4 +1,4 @@
-package com.bnsoft.somefit
+package com.bnlab.somefit
 
 import android.os.Bundle
 import com.facebook.react.ReactActivity

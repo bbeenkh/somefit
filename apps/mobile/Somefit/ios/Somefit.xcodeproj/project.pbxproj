@@ -308,7 +308,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.bnsoft.somefit;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bnlab.somefit;
 				PRODUCT_NAME = Somefit;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -337,7 +337,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.bnsoft.somefit;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bnlab.somefit;
 				PRODUCT_NAME = Somefit;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;

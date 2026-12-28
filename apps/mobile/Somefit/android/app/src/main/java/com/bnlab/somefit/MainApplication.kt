@@ -1,4 +1,4 @@
-package com.bnsoft.somefit
+package com.bnlab.somefit
 
 import android.app.Application
 import com.facebook.react.PackageList
