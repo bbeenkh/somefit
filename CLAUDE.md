@@ -41,7 +41,7 @@ Bundle id/App id: com.bnlab.somefit
 ## Package Manager & Runtime
 
 - **Package manager**: pnpm 9.15.9 (use `pnpm`, not `npm` or `yarn`)
-- **Node.js**: >= 18 (Volta 24.18.0)
+- **Node.js**: >= 18 (Volta 26.15.1)
 - **Monorepo tool**: Turborepo 2.10 — all tasks run through `turbo`
 
 ## Architecture
