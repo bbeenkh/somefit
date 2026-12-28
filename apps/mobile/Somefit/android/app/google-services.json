@@ -1,29 +1,33 @@
 {
   "project_info": {
-    "project_number": "772485094466",
-    "firebase_url": "https://myartic-44020-default-rtdb.asia-southeast1.firebasedatabase.app",
-    "project_id": "myartic-44020",
-    "storage_bucket": "myartic-44020.firebasestorage.app"
+    "project_number": "728724617998",
+    "project_id": "fooddeliveryapp-fbff3",
+    "storage_bucket": "fooddeliveryapp-fbff3.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:772485094466:android:828b288ccd4a91642e61db",
+        "mobilesdk_app_id": "1:728724617998:android:63796295b17202d43cb55f",
         "android_client_info": {
-          "package_name": "com.myapp.fireballing"
+          "package_name": "com.bnlab.somefit"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "728724617998-eekct5b0s24jbtspi06g7rkbtgrgfo37.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyDdjl0hEJWtW3LpsWGCG4bviCo2AKSSzvQ"
+          "current_key": "AIzaSyBY5LY3aSA4_4VUlCiRdMgfrReq6Aoj42E"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "772485094466-sa7grj6pmrcu112rsjkvpnbshctjqf8r.apps.googleusercontent.com",
+              "client_id": "728724617998-eekct5b0s24jbtspi06g7rkbtgrgfo37.apps.googleusercontent.com",
               "client_type": 3
             }
           ]
