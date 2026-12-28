@@ -2,6 +2,7 @@
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 const { withNativeWind } = require('nativewind/metro');
 const path = require('path');
+const { createSingletonResolver } = require('./metroResolver');
 
 const {
   withSentryConfig
@@ -22,6 +23,7 @@ const config = {
   watchFolders: [monorepoRoot],
   resolver: {
     unstable_enableSymlinks: true,
+    resolveRequest: createSingletonResolver(projectRoot),
     nodeModulesPaths: [
       path.resolve(projectRoot, 'node_modules'),
       path.resolve(monorepoRoot, 'node_modules'),
