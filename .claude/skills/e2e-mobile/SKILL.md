@@ -19,11 +19,11 @@ description: Use when writing, running, or debugging React Native E2E tests with
 
 ## 단계별 담당
 
-| 단계     | agent         | 작업                                                                     |
-| -------- | ------------- | ------------------------------------------------------------------------ |
-| 테스트   | `test-writer` | 승인된 desc로 flow와 시나리오 작성, 문법 검사. 화면이 없으므로 실행하지 않는다 |
-| UI       | `ui-dev`      | flow에 있는 `id`를 해당 컴포넌트의 `testID`로 심는다                     |
-| 리뷰     | `reviewer`    | iOS·Android에서 전체 실행                                                |
+| 단계   | agent         | 작업                                                                           |
+| ------ | ------------- | ------------------------------------------------------------------------------ |
+| 테스트 | `test-writer` | 승인된 desc로 flow와 시나리오 작성, 문법 검사. 화면이 없으므로 실행하지 않는다 |
+| UI     | `ui-dev`      | flow에 있는 `id`를 해당 컴포넌트의 `testID`로 심는다                           |
+| 리뷰   | `reviewer`    | iOS·Android에서 전체 실행                                                      |
 
 ```bash
 maestro check-syntax $(find .maestro/flows .maestro/subflows -name '*.yaml')  # 문법 검사 (기기 불필요)
@@ -75,7 +75,10 @@ tags:
 export const scenarios = {
   /** 로그인 API 401 */
   loginUnauthorized: {
-    'POST /auth/login': () => ({ status: 401, json: { message: 'unauthorized' } }),
+    'POST /auth/login': () => ({
+      status: 401,
+      json: { message: 'unauthorized' },
+    }),
   },
 };
 ```
@@ -88,12 +91,12 @@ export const scenarios = {
 
 ## 단정 함정
 
-| 상황             | 처리                                                                            |
-| ---------------- | ------------------------------------------------------------------------------- |
-| 느린 화면        | `extendedWaitUntil`로 특정 요소를 기다린다. 고정 시간 대기 금지                 |
-| 화면 밖 요소     | `scrollUntilVisible` 후 조작한다                                                |
-| "표시되지 않음"  | 먼저 다른 요소로 화면 전환을 확인한 뒤 `assertNotVisible`을 쓴다                |
-| 낙관적 갱신 롤백 | 에러 표시를 먼저 확인한 뒤 롤백된 상태를 단정한다                               |
+| 상황             | 처리                                                                              |
+| ---------------- | --------------------------------------------------------------------------------- |
+| 느린 화면        | `extendedWaitUntil`로 특정 요소를 기다린다. 고정 시간 대기 금지                   |
+| 화면 밖 요소     | `scrollUntilVisible` 후 조작한다                                                  |
+| "표시되지 않음"  | 먼저 다른 요소로 화면 전환을 확인한 뒤 `assertNotVisible`을 쓴다                  |
+| 낙관적 갱신 롤백 | 에러 표시를 먼저 확인한 뒤 롤백된 상태를 단정한다                                 |
 | 키보드           | 가려진 버튼은 `hideKeyboard` 후 누른다. iOS에서 안 닫히면 입력창 밖 요소를 누른다 |
 
 ## 실패 처리

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, ScrollView } from 'react-native';
-import { Typography, Button } from '@somefit/core-ui';
+import { Typography, Button } from '@/shared/ui';
 import { StepProgress } from '@/shared/ui/StepProgress';
 import { GuideBubble } from '@/shared/ui/GuideBubble';
 

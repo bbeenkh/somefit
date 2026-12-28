@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Typography } from '@somefit/core-ui';
+import { Typography } from '@/shared/ui';
 import { GENDER_OPTIONS, MBTI_TYPES } from '../lib/constants';
 import { ChoiceGrid } from '@/shared/ui/ChoiceGrid';
 import type { IProfileFields, ProfileDraft } from '@/shared/types';

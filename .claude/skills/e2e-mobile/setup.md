@@ -39,10 +39,10 @@
   - iOS: `NSAllowsLocalNetworking = true`
 - JS 코드가 바뀌면 다시 빌드한다. 이전 빌드로 실행하면 변경이 반영되지 않는다.
 
-| 환경   | iOS                                                  | Android                                            |
-| ------ | ---------------------------------------------------- | -------------------------------------------------- |
-| Expo   | `npx expo run:ios --configuration Release`           | `npx expo run:android --variant release`           |
-| RN CLI | `npx react-native run-ios --mode Release`            | `npx react-native run-android --mode release`      |
+| 환경   | iOS                                        | Android                                       |
+| ------ | ------------------------------------------ | --------------------------------------------- |
+| Expo   | `npx expo run:ios --configuration Release` | `npx expo run:android --variant release`      |
+| RN CLI | `npx react-native run-ios --mode Release`  | `npx react-native run-android --mode release` |
 
 ## 5. 확인
 

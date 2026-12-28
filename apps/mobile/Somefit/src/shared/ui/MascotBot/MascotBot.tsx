@@ -1,6 +1,6 @@
 import React from 'react';
 import Svg, { G, Path } from 'react-native-svg';
-import { colorTokens } from '@somefit/core-ui';
+import { colorTokens } from '@/shared/ui';
 
 /** 마스코트 선/면 색상 */
 const STROKE = colorTokens.textPrimary;

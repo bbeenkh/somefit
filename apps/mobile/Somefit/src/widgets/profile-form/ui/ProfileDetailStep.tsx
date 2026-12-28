@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Typography, Input } from '@somefit/core-ui';
+import { Typography, Input } from '@/shared/ui';
 import { DATING_STYLE_OPTIONS, JOB_OPTIONS } from '../lib/constants';
 import { ChoiceGrid } from '@/shared/ui/ChoiceGrid';
 import { DateField } from '@/shared/ui/DateField';

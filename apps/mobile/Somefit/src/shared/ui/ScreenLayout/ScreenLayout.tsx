@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, type ViewStyle } from 'react-native';
-import { colorTokens } from '@somefit/core-ui';
+import { colorTokens } from '@/shared/ui';
 
 /**
  * # withLayout

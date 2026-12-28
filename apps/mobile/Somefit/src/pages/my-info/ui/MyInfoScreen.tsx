@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
-import { Typography, Button } from '@somefit/core-ui';
+import { Typography, Button } from '@/shared/ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
 import { ProfileFieldList } from '@/widgets/profile-form';

@@ -6,7 +6,7 @@ import {
   IconChevronLeft,
   IconMore,
   colorTokens,
-} from '@somefit/core-ui';
+} from '@/shared/ui';
 
 /**
  * AppHeader Props

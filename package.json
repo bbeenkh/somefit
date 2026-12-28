@@ -10,9 +10,6 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
-    "storybook": "pnpm --filter @somefit/core-ui storybook",
-    "storybook:web": "pnpm --filter @somefit/core-ui storybook:web",
-    "storybook:generate": "pnpm --filter @somefit/core-ui storybook:generate",
     "prepare": "husky",
     "test": "turbo run test",
     "test:e2e": "pnpm --filter somefit-web test:e2e"

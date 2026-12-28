@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Typography, CardUI } from '@somefit/core-ui';
+import { Typography, CardUI } from '@/shared/ui';
 import { getAge } from '@/shared/lib';
 import type { IProfileFields } from '@/shared/types';
 

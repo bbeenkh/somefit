@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Typography, SelectButton } from '@somefit/core-ui';
+import { Typography, SelectButton } from '@/shared/ui';
 
 /**
  * ChoiceGrid Props

@@ -3,7 +3,7 @@ import { View, Pressable } from 'react-native';
 import DateTimePicker, {
   type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
-import { Typography, formatedDate } from '@somefit/core-ui';
+import { Typography, formatedDate } from '@/shared/ui';
 
 /**
  * DateField Props

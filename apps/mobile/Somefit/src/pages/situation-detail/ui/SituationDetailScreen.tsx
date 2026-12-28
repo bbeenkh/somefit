@@ -6,7 +6,7 @@ import {
   type NavigationProp,
   type RouteProp,
 } from '@react-navigation/native';
-import { Typography, Button, Popup, CardUI } from '@somefit/core-ui';
+import { Typography, Button, Popup, CardUI } from '@/shared/ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
 import { useSituationStore } from '@/entities/situation';

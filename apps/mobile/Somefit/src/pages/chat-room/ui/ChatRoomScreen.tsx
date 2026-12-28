@@ -6,7 +6,7 @@ import {
   type NavigationProp,
   type RouteProp,
 } from '@react-navigation/native';
-import { Typography, Button, colorTokens } from '@somefit/core-ui';
+import { Typography, Button, colorTokens } from '@/shared/ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
 import { ChatBubble } from '@/widgets/chat';

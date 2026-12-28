@@ -7,12 +7,12 @@ description: Use when creating or modifying Storybook stories (*.stories.tsx) �
 
 ## 위치와 title
 
-| 종류                      | title prefix | 위치                                                                        |
-| ------------------------- | ------------ | --------------------------------------------------------------------------- |
-| 디자인 토큰 (색·타이포)   | `Specs/`     | `src/stories/<Name>.stories.tsx`                                            |
-| 아이콘                    | `Assets/`    | `src/stories/<Name>.stories.tsx`                                            |
-| `shared/ui` 원자 컴포넌트 | `Atomic/`    | `src/shared/ui/<name>/<Name>.stories.tsx`                                   |
-| 조합형 컴포넌트           | `Molecules/` | 컴포넌트 옆 (`src/entities/<domain>/ui/`, `src/widgets/<name>/ui/`)         |
+| 종류                      | title prefix | 위치                                                                |
+| ------------------------- | ------------ | ------------------------------------------------------------------- |
+| 디자인 토큰 (색·타이포)   | `Specs/`     | `src/stories/<Name>.stories.tsx`                                    |
+| 아이콘                    | `Assets/`    | `src/stories/<Name>.stories.tsx`                                    |
+| `shared/ui` 원자 컴포넌트 | `Atomic/`    | `src/shared/ui/<name>/<Name>.stories.tsx`                           |
+| 조합형 컴포넌트           | `Molecules/` | 컴포넌트 옆 (`src/entities/<domain>/ui/`, `src/widgets/<name>/ui/`) |
 
 ## 규칙
 

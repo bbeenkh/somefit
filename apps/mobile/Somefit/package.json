@@ -31,7 +31,6 @@
     "@revopush/react-native-code-push": "^2.6.2",
     "@sentry/react-native": "^8.27.0",
     "@somefit/authmanager": "workspace:^",
-    "@somefit/core-ui": "workspace:^",
     "@somefit/schemas": "workspace:^",
     "@somefit/types": "workspace:^",
     "@somefit/utils": "workspace:^",

@@ -70,7 +70,7 @@ git diff origin/"$BASE"...HEAD -- package.json
 
 ### 의존성 변경 목록
 
-- + 패키지명@버전 (용도)
+- - 패키지명@버전 (용도)
 - - 패키지명@버전
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

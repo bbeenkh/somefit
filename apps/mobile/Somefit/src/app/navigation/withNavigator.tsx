@@ -7,7 +7,7 @@ import {
   IconUsers,
   IconFlame,
   IconSettings,
-} from '@somefit/core-ui';
+} from '@/shared/ui';
 import type { AppTabParamList } from '@/shared/types';
 import { HomeStack } from './stacks/HomeStack';
 import { MyInfoStack } from './stacks/MyInfoStack';

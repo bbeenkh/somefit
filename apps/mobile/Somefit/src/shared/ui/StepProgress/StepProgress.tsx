@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Typography, StepIndicator } from '@somefit/core-ui';
+import { Typography, StepIndicator } from '@/shared/ui';
 
 /**
  * # StepProgress

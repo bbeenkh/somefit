@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, ScrollView } from 'react-native';
-import { Typography, Button } from '@somefit/core-ui';
+import { Typography, Button } from '@/shared/ui';
 import { GuideBubble } from '@/shared/ui/GuideBubble';
 import { ChoiceGrid } from '@/shared/ui/ChoiceGrid';
 import type { ISituationFields } from '@/entities/situation';

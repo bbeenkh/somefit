@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Typography } from '@somefit/core-ui';
+import { Typography } from '@/shared/ui';
 import type { IChatMessageItem } from '@/entities/chat';
 
 /**

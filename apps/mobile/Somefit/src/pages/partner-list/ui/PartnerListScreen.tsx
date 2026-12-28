@@ -6,13 +6,7 @@ import {
   type NavigationProp,
   type RouteProp,
 } from '@react-navigation/native';
-import {
-  Typography,
-  Button,
-  CardUI,
-  IconPlus,
-  colorTokens,
-} from '@somefit/core-ui';
+import { Typography, Button, CardUI, IconPlus, colorTokens } from '@/shared/ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
 import { usePartnerStore } from '@/entities/partner';

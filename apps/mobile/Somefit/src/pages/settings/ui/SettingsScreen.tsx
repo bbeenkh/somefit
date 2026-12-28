@@ -1,11 +1,6 @@
 import React, { useState } from 'react';
 import { View, Pressable, ScrollView } from 'react-native';
-import {
-  Typography,
-  Popup,
-  IconChevronRight,
-  colorTokens,
-} from '@somefit/core-ui';
+import { Typography, Popup, IconChevronRight, colorTokens } from '@/shared/ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
 import { useProfileStore } from '@/entities/user';

@@ -35,15 +35,10 @@
       "cache": false,
       "persistent": true
     },
-    "storybook": {
-      "cache": false,
-      "persistent": true
-    },
-    "storybook:generate": {
-      "cache": false
-    },
     "test": {
-      "dependsOn": ["^build"],
+      "dependsOn": [
+        "^build"
+      ],
       "outputs": [],
       "cache": false
     }
