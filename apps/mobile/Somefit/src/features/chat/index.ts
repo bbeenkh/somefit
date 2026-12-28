@@ -1,2 +1,2 @@
 export { useChatMutation } from './api/useChatMutation';
-export { getDummyReply } from './lib/dummyReply';
+export { buildRoleplayContext, toChatHistory } from './lib/roleplayContext';

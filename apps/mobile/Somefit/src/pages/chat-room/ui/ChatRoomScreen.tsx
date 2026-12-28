@@ -20,7 +20,12 @@ import { ChatBubble } from '@/widgets/chat';
 import { usePartnerStore } from '@/entities/partner';
 import { useSituationStore } from '@/entities/situation';
 import { useChatSessionStore, MAX_CHAT_TURN } from '@/entities/chat';
-import { getDummyReply } from '@/features/chat';
+import { useProfileStore } from '@/entities/user';
+import {
+  useChatMutation,
+  buildRoleplayContext,
+  toChatHistory,
+} from '@/features/chat';
 import type { HomeStackParamList } from '@/shared/types';
 
 /** 대화 진행 중 상태 안내 문구 */
@@ -29,12 +34,19 @@ const IN_PROGRESS_STATUS = '서로의 취향을 알아가는 중';
 /** 대화 종료 상태 안내 문구 */
 const COMPLETED_STATUS = '대화가 완료되었어요';
 
+/** 상대 응답을 기다리는 중 안내 문구 */
+const WAITING_STATUS = '답장을 쓰는 중';
+
+/** 응답 실패 안내 문구 */
+const FAILED_MESSAGE = '답장을 받지 못했어요. 다시 보내보세요.';
+
 /**
  * # ChatRoomScreen
  * ---
  * - 간단설명: 상대방과 메시지를 주고받는 대화 화면
  * - 제약사항 및 특이사항:
- *   - 전송하면 내 메시지 뒤에 고정 더미 응답이 붙는다 (캐릭터 반응은 별도 티켓)
+ *   - 전송하면 상대·상황 정보를 담아 서버(/api/chat)에 묻고 AI 응답을 말풍선으로 붙인다
+ *   - 응답을 기다리는 동안에는 추가 전송을 막고, 실패하면 안내 문구를 보여준다
  *   - 10턴을 채우면 입력창이 결과 확인 버튼으로 바뀐다
  *   - 빈 메시지는 전송되지 않는다
  *   - 키보드 보정은 iOS만 padding으로 처리한다. Android는 매니페스트의
@@ -46,6 +58,7 @@ function ChatRoomScreenBase() {
   const sessionId = params?.sessionId ?? '';
 
   const session = useChatSessionStore(state => state.sessions[sessionId]);
+  const myProfile = useProfileStore(state => state.profile);
   const appendMessage = useChatSessionStore(state => state.appendMessage);
   const partner = usePartnerStore(state =>
     state.partners.find(item => item.id === session?.partnerId),
@@ -55,27 +68,43 @@ function ChatRoomScreenBase() {
   );
 
   const [draft, setDraft] = useState('');
+  const [failed, setFailed] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
+  const { mutateAsync, isPending } = useChatMutation();
 
   /** 메시지 목록을 맨 아래로 내린다 (새 메시지, 키보드로 높이가 바뀔 때) */
   const scrollToEnd = () => scrollRef.current?.scrollToEnd({ animated: true });
 
   const completed = session?.completed ?? false;
-  const statusLabel = completed ? COMPLETED_STATUS : IN_PROGRESS_STATUS;
+  const statusLabel = completed
+    ? COMPLETED_STATUS
+    : isPending
+      ? WAITING_STATUS
+      : IN_PROGRESS_STATUS;
   const contextLabel = situation
     ? `${situation.relationship} · ${situation.place}`
     : '';
 
-  const send = () => {
+  const send = async () => {
     const text = draft.trim();
-    if (!text || !session || completed) return;
+    if (!text || !session || !partner || !situation || completed || isPending) {
+      return;
+    }
 
+    const history = toChatHistory(session.messages);
     appendMessage(sessionId, { text, mine: true });
-    appendMessage(sessionId, {
-      text: getDummyReply(session.turn + 1),
-      mine: false,
-    });
     setDraft('');
+    setFailed(false);
+
+    try {
+      const reply = await mutateAsync({
+        messages: [...history, { role: 'user', content: text }],
+        context: buildRoleplayContext(partner, situation, myProfile),
+      });
+      appendMessage(sessionId, { text: reply.content, mine: false });
+    } catch {
+      setFailed(true);
+    }
   };
 
   return (
@@ -127,24 +156,33 @@ function ChatRoomScreenBase() {
           </Button>
         </View>
       ) : (
-        <View className="w-full flex-row items-center gap-sm bg-surface px-gutter py-2.5">
-          <TextInput
-            className="h-12 flex-1 rounded-md bg-background px-md text-caption text-text-primary"
-            placeholder="메시지를 입력하세요"
-            placeholderTextColor={colorTokens.textPlaceholder}
-            value={draft}
-            onChangeText={setDraft}
-            onSubmitEditing={send}
-          />
-          <Pressable
-            accessibilityRole="button"
-            onPress={send}
-            className="h-12 w-14 items-center justify-center rounded-md bg-primary active:opacity-80"
-          >
-            <Typography variant="caption" className="text-on-primary">
-              전송
+        <View className="w-full bg-surface px-gutter py-2.5">
+          {failed ? (
+            <Typography variant="caption" className="w-full pb-2 text-danger">
+              {FAILED_MESSAGE}
             </Typography>
-          </Pressable>
+          ) : null}
+          <View className="w-full flex-row items-center gap-sm">
+            <TextInput
+              className="h-12 flex-1 rounded-md bg-background px-md text-caption text-text-primary"
+              placeholder="메시지를 입력하세요"
+              placeholderTextColor={colorTokens.textPlaceholder}
+              value={draft}
+              onChangeText={setDraft}
+              editable={!isPending}
+              onSubmitEditing={send}
+            />
+            <Pressable
+              accessibilityRole="button"
+              onPress={send}
+              disabled={isPending}
+              className="h-12 w-14 items-center justify-center rounded-md bg-primary active:opacity-80 disabled:opacity-50"
+            >
+              <Typography variant="caption" className="text-on-primary">
+                전송
+              </Typography>
+            </Pressable>
+          </View>
         </View>
       )}
     </KeyboardAvoidingView>
