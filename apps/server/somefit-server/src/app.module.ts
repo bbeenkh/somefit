@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
-import { SupabaseModule } from './common/supabase/supabase.module';
 import { ChatModule } from './features/chat/chat.module';
 
 /**
@@ -10,7 +9,7 @@ import { ChatModule } from './features/chat/chat.module';
  * ---
  */
 @Module({
-  imports: [SupabaseModule, ChatModule],
+  imports: [ChatModule],
   controllers: [AppController],
 })
 export class AppModule {}

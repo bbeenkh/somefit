@@ -26,7 +26,6 @@
     "@prisma/client": "7.10.1",
     "@somefit/schemas": "workspace:^",
     "@somefit/types": "workspace:^",
-    "@supabase/supabase-js": "^2.108.2",
     "pg": "^8.23.1",
     "prisma": "^7.10.1",
     "reflect-metadata": "^0.2.2",

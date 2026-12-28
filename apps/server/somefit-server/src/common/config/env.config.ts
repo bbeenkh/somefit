@@ -4,14 +4,11 @@ import { z } from 'zod';
  * # envSchema
  * ---
  * - 간단설명: 서버 환경변수 검증을 위한 Zod 스키마
- * - 제약사항: SUPABASE_URL은 유효한 URL이어야 하며, ANON_KEY와 JWT_SECRET은 비어있을 수 없음
+ * - 제약사항: GEMINI_API_KEY는 비어있을 수 없음 (ChatService 생성자가 없으면 throw)
  * ---
  */
 const envSchema = z.object({
-  SUPABASE_URL: z.string().url(),
-  SUPABASE_ANON_KEY: z.string().min(1),
-  SUPABASE_JWT_SECRET: z.string().min(1),
-  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().min(1),
   PORT: z.coerce.number().default(8080),
 });
 
@@ -30,7 +27,7 @@ export type Env = z.infer<typeof envSchema>;
  * ---
  * @example
  * const env = loadEnv()
- * console.log(env.SUPABASE_URL)
+ * console.log(env.PORT)
  */
 export function loadEnv(): Env {
   return envSchema.parse(process.env);
