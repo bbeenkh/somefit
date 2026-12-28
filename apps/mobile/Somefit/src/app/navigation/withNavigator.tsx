@@ -1,5 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   colorTokens,
   IconHome,
@@ -45,6 +46,8 @@ const TAB_ICONS = {
  * - 제약사항 및 특이사항:
  *   - 각 탭은 내부 Stack Navigator를 포함하며 스택 헤더는 전부 숨긴 상태다
  *   - 탭 아이콘 크기 20px은 스토리보드(BottomNavigation) 스펙을 따른다
+ *   - 하단 세이프에어리어는 탭 바 높이에 더해서 흡수한다. `tabBarStyle.height`에 숫자를
+ *     주면 네비게이션이 그 값을 전체 높이로 쓰므로 inset을 직접 더하지 않으면 찌그러진다
  * ---
  * @param Component 래핑할 컴포넌트 (탭 네비게이터 내부에서 사용)
  * ---
@@ -55,6 +58,8 @@ export function withNavigator<P extends Record<string, unknown>>(
   Component: React.ComponentType<P>,
 ) {
   function WithNavigator(_props: P) {
+    const insets = useSafeAreaInsets();
+
     return (
       <Tab.Navigator
         screenOptions={{
@@ -62,7 +67,7 @@ export function withNavigator<P extends Record<string, unknown>>(
           tabBarStyle: {
             backgroundColor: colorTokens.surface,
             borderTopColor: colorTokens.outlineSoft,
-            height: 64,
+            height: 64 + insets.bottom,
           },
           tabBarLabelStyle: { fontSize: 10, letterSpacing: -0.1 },
           tabBarActiveTintColor: colorTokens.textPrimary,
