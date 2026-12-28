@@ -8,6 +8,7 @@ import BootSplash from 'react-native-bootsplash';
 import { QueryProvider } from './src/app/providers/QueryProvider';
 import { useAuthStore } from './src/entities/auth';
 import { navigationRef } from './src/shared/lib';
+import { logEvent } from './src/shared/lib/analytics';
 import * as Sentry from '@sentry/react-native';
 import { RootNavigator } from '@/app/navigation/RootNavigator';
 
@@ -40,6 +41,8 @@ function App() {
 
   useEffect(() => {
     useAuthStore.getState().initialize();
+    // Firebase Analytics 연동 확인용 이벤트 (DebugView에서 수신 확인 후 제거 가능)
+    logEvent('analytics_check', { platform: Platform.OS });
   }, []);
 
   return (
