@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Platform, StatusBar, useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { NavigationContainer } from '@react-navigation/native';
 import codePush from '@revopush/react-native-code-push';
 import Config from 'react-native-config';
@@ -30,11 +31,14 @@ Sentry.init({
 /**
  * # App
  * ---
- * - 간단설명: 앱 루트 컴포넌트 (SafeArea + Navigation + QueryProvider 설정)
+ * - 간단설명: 앱 루트 컴포넌트 (Keyboard + SafeArea + Navigation + QueryProvider 설정)
  * - 제약사항 및 특이사항:
  *   - useAuthStore.initialize()로 토큰 복원 후 인증 상태 자동 분기
  *   - navigationRef로 React 외부 명령형 네비게이션 지원
  *   - 네비게이션 준비 완료 시 부트 스플래시를 페이드 아웃으로 제거
+ *   - KeyboardProvider가 최상단에 있어야 하위 화면에서 키보드 인셋을 쓸 수 있다.
+ *     targetSdk 36은 edge-to-edge가 강제라 매니페스트 adjustResize가 무효이고,
+ *     RN 기본 KeyboardAvoidingView도 Android에서 동작하지 않는다
  */
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -46,17 +50,19 @@ function App() {
   }, []);
 
   return (
-    <SafeAreaProvider>
-      <QueryProvider>
-        <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-        <NavigationContainer
-          ref={navigationRef}
-          onReady={() => BootSplash.hide({ fade: true })}
-        >
-          <RootNavigator />
-        </NavigationContainer>
-      </QueryProvider>
-    </SafeAreaProvider>
+    <KeyboardProvider>
+      <SafeAreaProvider>
+        <QueryProvider>
+          <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+          <NavigationContainer
+            ref={navigationRef}
+            onReady={() => BootSplash.hide({ fade: true })}
+          >
+            <RootNavigator />
+          </NavigationContainer>
+        </QueryProvider>
+      </SafeAreaProvider>
+    </KeyboardProvider>
   );
 }
 

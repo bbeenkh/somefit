@@ -94,6 +94,19 @@ jest.mock('react-native-bootsplash', () => ({
 
 jest.mock('react-native-gesture-handler', () => ({}));
 
+// 키보드 보정은 네이티브 인셋에 의존하므로 테스트에서는 평범한 View로 대체한다.
+// (mock 프리픽스 + 모듈 스코프여야 nativewind의 babel 변환이 mock 팩토리 밖에 남는다)
+const mockKeyboardAvoidingView = ({children, behavior, keyboardVerticalOffset, ...rest}) => {
+  const React = require('react');
+  const {View} = require('react-native');
+  return React.createElement(View, rest, children);
+};
+
+jest.mock('react-native-keyboard-controller', () => ({
+  KeyboardProvider: ({children}) => children,
+  KeyboardAvoidingView: mockKeyboardAvoidingView,
+}));
+
 
 jest.mock('react-native-worklets', () => ({}));
 
