@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Pressable, ScrollView } from 'react-native';
 import { useNavigation, type NavigationProp } from '@react-navigation/native';
-import { Typography, Button, Chip } from '@somefit/core-ui';
+import { Typography, Button, Chip } from '@/shared/ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
 import { getAge } from '@/shared/lib';
