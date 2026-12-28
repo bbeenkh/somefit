@@ -35,7 +35,6 @@ export class ChatService {
   async chat(messages: IChatMessage[], persona: string): Promise<IChatMessage> {
     const systemPrompt = PERSONAS[persona] ?? PERSONAS['default']!;
     const model = this.genAI.getGenerativeModel({ model: 'gemini-3.6-flash' });
-    console.log('###########################');
     const history = messages.slice(0, -1).map(msg => ({
       role: msg.role,
       parts: [{ text: msg.content }],
