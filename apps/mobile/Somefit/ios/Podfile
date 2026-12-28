@@ -10,6 +10,10 @@ platform :ios, '15.5'
 prepare_react_native_project!
 use_modular_headers!
 
+# react-native-firebase: SPM 산출물은 automatic library라 정적 링크 시 심볼 중복이 발생한다.
+# CocoaPods 경로(use_modular_headers!)로 고정해 기존 정적 링크 구성을 유지한다.
+$RNFirebaseDisableSPM = true
+
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
