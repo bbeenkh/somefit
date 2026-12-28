@@ -1,5 +1,12 @@
-import React, { useState } from 'react';
-import { View, ScrollView, TextInput, Pressable } from 'react-native';
+import React, { useRef, useState } from 'react';
+import {
+  View,
+  ScrollView,
+  TextInput,
+  Pressable,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
 import {
   useNavigation,
   useRoute,
@@ -30,6 +37,8 @@ const COMPLETED_STATUS = '대화가 완료되었어요';
  *   - 전송하면 내 메시지 뒤에 고정 더미 응답이 붙는다 (캐릭터 반응은 별도 티켓)
  *   - 10턴을 채우면 입력창이 결과 확인 버튼으로 바뀐다
  *   - 빈 메시지는 전송되지 않는다
+ *   - 키보드 보정은 iOS만 padding으로 처리한다. Android는 매니페스트의
+ *     windowSoftInputMode="adjustResize"가 창을 줄이므로 이중 보정을 피해 끈다
  */
 function ChatRoomScreenBase() {
   const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
@@ -46,6 +55,10 @@ function ChatRoomScreenBase() {
   );
 
   const [draft, setDraft] = useState('');
+  const scrollRef = useRef<ScrollView>(null);
+
+  /** 메시지 목록을 맨 아래로 내린다 (새 메시지, 키보드로 높이가 바뀔 때) */
+  const scrollToEnd = () => scrollRef.current?.scrollToEnd({ animated: true });
 
   const completed = session?.completed ?? false;
   const statusLabel = completed ? COMPLETED_STATUS : IN_PROGRESS_STATUS;
@@ -66,7 +79,10 @@ function ChatRoomScreenBase() {
   };
 
   return (
-    <View className="flex-1 bg-surface">
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <AppHeader
         variant="conversation"
         title={partner?.name ?? '대화'}
@@ -74,7 +90,13 @@ function ChatRoomScreenBase() {
         onBack={() => navigation.goBack()}
       />
 
-      <ScrollView contentContainerClassName="gap-3.5 px-gutter pb-lg pt-gutter">
+      <ScrollView
+        ref={scrollRef}
+        onContentSizeChange={scrollToEnd}
+        onLayout={scrollToEnd}
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="gap-3.5 px-gutter pb-lg pt-gutter"
+      >
         <View className="w-full flex-row items-center justify-between">
           <View className="self-start rounded-lg bg-surface-dim px-3 py-1.5">
             <Typography variant="caption" className="font-normal">
@@ -125,7 +147,7 @@ function ChatRoomScreenBase() {
           </Pressable>
         </View>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
