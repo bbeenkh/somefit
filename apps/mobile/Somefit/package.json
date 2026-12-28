@@ -3,11 +3,9 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "android": "react-native run-android",
-    "android:prod": "ENVFILE=.env.production react-native run-android",
+    "android": "ENVFILE=.env.production react-native run-android",
     "android:apk": "ENVFILE=.env.production sh -c 'cd android && ./gradlew assembleRelease' && open android/app/build/outputs/apk/release",
-    "ios": "react-native run-ios",
-    "ios:prod": "ENVFILE=.env.production react-native run-ios",
+    "ios": "ENVFILE=.env.production react-native run-ios",
     "check-types": "tsc --noEmit",
     "lint": "eslint .",
     "start": "react-native start",

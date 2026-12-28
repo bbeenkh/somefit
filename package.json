@@ -5,8 +5,8 @@
   "scripts": {
     "build": "turbo run build",
     "local": "turbo run local",
-    "local:a": "pnpm --filter somefit-mobile android:prod",
-    "local:i": "pnpm --filter somefit-mobile ios:prod",
+    "android": "pnpm --filter somefit-mobile android",
+    "ios": "pnpm --filter somefit-mobile ios",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
