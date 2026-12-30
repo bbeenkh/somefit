@@ -91,7 +91,7 @@ function PartnerListScreenBase() {
               className="w-full items-center justify-center"
               onPress={goAdd}
             >
-              <Typography variant="body" className="text-on-primary">
+              <Typography variant="body">
                 상대방 정보 등록하기
               </Typography>
             </Button>
@@ -135,7 +135,7 @@ function PartnerListScreenBase() {
                 className="w-full items-center justify-center"
                 onPress={goAdd}
               >
-                <Typography variant="body" className="text-on-primary">
+                <Typography variant="body">
                   상대방 정보 추가
                 </Typography>
               </Button>

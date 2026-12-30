@@ -85,7 +85,7 @@ export function SituationForm({
             onSubmit({ relationship, place });
           }}
         >
-          <Typography variant="body" className="text-on-primary">
+          <Typography variant="body">
             {ctaLabel}
           </Typography>
         </Button>

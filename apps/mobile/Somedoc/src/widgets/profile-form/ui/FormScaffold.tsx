@@ -70,7 +70,7 @@ export function FormScaffold({
           disabled={submitDisabled}
           onPress={onSubmit}
         >
-          <Typography variant="body" className="text-on-primary">
+          <Typography variant="body">
             {ctaLabel}
           </Typography>
         </Button>

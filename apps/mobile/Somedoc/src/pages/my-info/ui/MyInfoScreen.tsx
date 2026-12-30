@@ -40,7 +40,7 @@ function MyInfoScreenBase() {
                 navigation.navigate('MyInfoStep1', { draft: profile })
               }
             >
-              <Typography variant="body" className="text-primary">
+              <Typography variant="body">
                 정보 수정
               </Typography>
             </Button>
@@ -67,7 +67,7 @@ function MyInfoScreenBase() {
               className="w-full items-center justify-center"
               onPress={() => navigation.navigate('MyInfoStep1')}
             >
-              <Typography variant="body" className="text-on-primary">
+              <Typography variant="body">
                 내 정보 등록하기
               </Typography>
             </Button>

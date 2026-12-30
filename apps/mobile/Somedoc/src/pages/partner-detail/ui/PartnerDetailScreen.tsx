@@ -63,7 +63,7 @@ function PartnerDetailScreenBase() {
               })
             }
           >
-            <Typography variant="body" className="text-primary">
+            <Typography variant="body">
               정보 수정
             </Typography>
           </Button>

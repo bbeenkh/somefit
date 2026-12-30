@@ -137,7 +137,7 @@ function ChatResultScreenBase() {
             navigation.navigate('ChatRoom', { sessionId });
           }}
         >
-          <Typography variant="body" className="text-on-primary">
+          <Typography variant="body">
             다시 시도
           </Typography>
         </Button>
