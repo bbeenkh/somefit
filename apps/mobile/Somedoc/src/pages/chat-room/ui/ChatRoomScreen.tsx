@@ -142,9 +142,7 @@ function ChatRoomScreenBase() {
             className="w-full items-center justify-center"
             onPress={() => navigation.navigate('ChatResult', { sessionId })}
           >
-            <Typography variant="body">
-              결과 확인하기
-            </Typography>
+            <Typography variant="body">결과 확인하기</Typography>
           </Button>
         </View>
       ) : (

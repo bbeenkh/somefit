@@ -106,9 +106,7 @@ function HomeScreenBase() {
               className="w-full items-center justify-center"
               onPress={() => goToMyInfo('MyInfoStep1')}
             >
-              <Typography variant="body">
-                내 정보 등록하기
-              </Typography>
+              <Typography variant="body">내 정보 등록하기</Typography>
             </Button>
           </View>
         )}
@@ -156,9 +154,7 @@ function HomeScreenBase() {
             disabled={Boolean(blockedReason)}
             onPress={() => stackNavigation.navigate('ChatPartnerSelect')}
           >
-            <Typography variant="body">
-              대화 시작하기
-            </Typography>
+            <Typography variant="body">대화 시작하기</Typography>
           </Button>
           {blockedReason ? (
             <Typography
