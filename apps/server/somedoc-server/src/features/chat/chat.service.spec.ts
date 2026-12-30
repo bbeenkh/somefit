@@ -105,6 +105,33 @@ describe('ChatService', () => {
       expect(systemPrompt).toContain('카페');
     });
 
+    it('서버 프롬프트에 상세 직군이 포함된다', async () => {
+      const messages: IChatMessage[] = [{ role: 'user', content: '안녕' }];
+      const context: IChatRoleplayContext = {
+        partner: {
+          name: '서연',
+          gender: '여성',
+          age: 28,
+          mbti: 'ENFP',
+          job: '직장인',
+          jobDetail: 'IT·개발',
+          datingStyle: '맞춤형',
+        },
+        relationship: '썸 2주차',
+        place: '카페',
+      };
+
+      mockGenerateContent.mockResolvedValue({
+        response: { text: () => '오늘도 배포 하나 쳤어' },
+      });
+
+      await service.chat(messages, 'default', context);
+
+      const systemPrompt =
+        mockGenerateContent.mock.calls[0]![0].contents[0].parts[0].text;
+      expect(systemPrompt).toContain('IT·개발');
+    });
+
     it('GEMINI_API_KEY가 없으면 예외를 던진다', async () => {
       vi.stubEnv('GEMINI_API_KEY', '');
 

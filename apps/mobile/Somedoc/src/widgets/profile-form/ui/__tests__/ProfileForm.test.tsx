@@ -117,6 +117,18 @@ describe('ProfileDetailStep', () => {
     job: '직장인',
   };
 
+  /** 필수 항목 4개를 채운다 (직업은 직장인) */
+  async function fillRequired(view: Awaited<ReturnType<typeof render>>) {
+    await fireEvent.changeText(
+      view.getByPlaceholderText('이름을 입력해 주세요'),
+      '서연',
+    );
+    await fireEvent.press(view.getByLabelText('생년월일 선택'));
+    await fireEvent.press(view.getByLabelText('날짜 선택기'));
+    await fireEvent.press(view.getByLabelText('리드형 선택'));
+    await fireEvent.press(view.getByLabelText('직장인 선택'));
+  }
+
   it('2단계 진행 표시와 안내 문구를 보여준다', async () => {
     const { getByText } = await render(
       <ProfileDetailStep
@@ -200,5 +212,182 @@ describe('ProfileDetailStep', () => {
     await fireEvent.press(getByText('상대방 정보 저장'));
 
     expect(onSubmit).toHaveBeenCalledWith(FILLED);
+  });
+
+  describe('AC-1 상세직군 노출 조건', () => {
+    it('직장인을 선택하면 상세 직군 선택지가 보인다', async () => {
+      const { getByText, getByLabelText } = await render(
+        <ProfileDetailStep
+          guideMessage="상대방 정보를 더 알려주세요"
+          ctaLabel="상대방 정보 저장"
+          onSubmit={jest.fn()}
+        />,
+      );
+
+      await fireEvent.press(getByLabelText('직장인 선택'));
+
+      expect(getByText('상세 직군')).toBeTruthy();
+      expect(getByText('IT·개발')).toBeTruthy();
+    });
+
+    it('전문직을 선택하면 전문직 상세 직군이 보인다', async () => {
+      const { getByText, getByLabelText } = await render(
+        <ProfileDetailStep
+          guideMessage="상대방 정보를 더 알려주세요"
+          ctaLabel="상대방 정보 저장"
+          onSubmit={jest.fn()}
+        />,
+      );
+
+      await fireEvent.press(getByLabelText('전문직 선택'));
+
+      expect(getByText('약사')).toBeTruthy();
+      expect(getByText('변호사·법조')).toBeTruthy();
+    });
+
+    it('프리랜서를 선택하면 프리랜서 상세 직군이 보인다', async () => {
+      const { getByText, getByLabelText } = await render(
+        <ProfileDetailStep
+          guideMessage="상대방 정보를 더 알려주세요"
+          ctaLabel="상대방 정보 저장"
+          onSubmit={jest.fn()}
+        />,
+      );
+
+      await fireEvent.press(getByLabelText('프리랜서 선택'));
+
+      expect(getByText('크리에이터')).toBeTruthy();
+      expect(getByText('공방·수공예')).toBeTruthy();
+    });
+
+    it('무직을 선택하면 상세 직군이 보이지 않는다', async () => {
+      const { queryByText, getByLabelText } = await render(
+        <ProfileDetailStep
+          guideMessage="상대방 정보를 더 알려주세요"
+          ctaLabel="상대방 정보 저장"
+          onSubmit={jest.fn()}
+        />,
+      );
+
+      await fireEvent.press(getByLabelText('무직 선택'));
+
+      expect(queryByText('상세 직군')).toBeNull();
+    });
+
+    it('학생(고등학생)을 선택하면 상세 직군이 보이지 않는다', async () => {
+      const { queryByText, getByLabelText } = await render(
+        <ProfileDetailStep
+          guideMessage="상대방 정보를 더 알려주세요"
+          ctaLabel="상대방 정보 저장"
+          onSubmit={jest.fn()}
+        />,
+      );
+
+      await fireEvent.press(getByLabelText('학생(고등학생) 선택'));
+
+      expect(queryByText('상세 직군')).toBeNull();
+    });
+  });
+
+  describe('AC-2 상세직군은 선택사항', () => {
+    it('상세 직군을 고르지 않아도 저장할 수 있다', async () => {
+      const onSubmit = jest.fn();
+      const view = await render(
+        <ProfileDetailStep
+          guideMessage="상대방 정보를 더 알려주세요"
+          ctaLabel="상대방 정보 저장"
+          onSubmit={onSubmit}
+        />,
+      );
+
+      await fillRequired(view);
+      await fireEvent.press(view.getByText('상대방 정보 저장'));
+
+      expect(onSubmit).toHaveBeenCalledWith(FILLED);
+    });
+
+    it('상세 직군을 고르면 저장값에 함께 담긴다', async () => {
+      const onSubmit = jest.fn();
+      const view = await render(
+        <ProfileDetailStep
+          guideMessage="상대방 정보를 더 알려주세요"
+          ctaLabel="상대방 정보 저장"
+          onSubmit={onSubmit}
+        />,
+      );
+
+      await fillRequired(view);
+      await fireEvent.press(view.getByLabelText('IT·개발 선택'));
+      await fireEvent.press(view.getByText('상대방 정보 저장'));
+
+      expect(onSubmit).toHaveBeenCalledWith({
+        ...FILLED,
+        jobDetail: 'IT·개발',
+      });
+    });
+  });
+
+  describe('AC-3 직업군 변경', () => {
+    it('직장인에서 무직으로 바꾸면 이전에 고른 상세 직군이 사라진다', async () => {
+      const onSubmit = jest.fn();
+      const view = await render(
+        <ProfileDetailStep
+          guideMessage="상대방 정보를 더 알려주세요"
+          ctaLabel="상대방 정보 저장"
+          onSubmit={onSubmit}
+        />,
+      );
+
+      await fillRequired(view);
+      await fireEvent.press(view.getByLabelText('IT·개발 선택'));
+      await fireEvent.press(view.getByLabelText('무직 선택'));
+      await fireEvent.press(view.getByText('상대방 정보 저장'));
+
+      expect(view.queryByText('IT·개발')).toBeNull();
+      expect(onSubmit).toHaveBeenCalledWith({ ...FILLED, job: '무직' });
+    });
+
+    it('직장인에서 전문직으로 바꾸면 상세 직군 선택이 초기화된다', async () => {
+      const onSubmit = jest.fn();
+      const view = await render(
+        <ProfileDetailStep
+          guideMessage="상대방 정보를 더 알려주세요"
+          ctaLabel="상대방 정보 저장"
+          onSubmit={onSubmit}
+        />,
+      );
+
+      await fillRequired(view);
+      await fireEvent.press(view.getByLabelText('IT·개발 선택'));
+      await fireEvent.press(view.getByLabelText('전문직 선택'));
+      await fireEvent.press(view.getByText('상대방 정보 저장'));
+
+      expect(onSubmit).toHaveBeenCalledWith({ ...FILLED, job: '전문직' });
+    });
+  });
+
+  describe('AC-4 수정 진입', () => {
+    it('상세 직군이 저장돼 있으면 수정 화면에서 선택된 상태로 보인다', async () => {
+      const onSubmit = jest.fn();
+      const { getByText, getByLabelText } = await render(
+        <ProfileDetailStep
+          guideMessage="상대방 정보를 더 알려주세요"
+          ctaLabel="상대방 정보 저장"
+          initial={{ ...FILLED, jobDetail: 'IT·개발' }}
+          onSubmit={onSubmit}
+        />,
+      );
+
+      expect(getByLabelText('IT·개발 선택').props.accessibilityState).toEqual({
+        selected: true,
+      });
+
+      await fireEvent.press(getByText('상대방 정보 저장'));
+
+      expect(onSubmit).toHaveBeenCalledWith({
+        ...FILLED,
+        jobDetail: 'IT·개발',
+      });
+    });
   });
 });

@@ -65,6 +65,28 @@ describe('buildRoleplayContext', () => {
   });
 });
 
+describe('AC-5 AI 전달', () => {
+  it('상세 직군이 있으면 롤플레이 컨텍스트에 jobDetail이 담긴다', () => {
+    const context = buildRoleplayContext(
+      { ...PARTNER, job: '직장인', jobDetail: 'IT·개발' },
+      { relationship: '썸 2주차', place: '카페' },
+      null,
+    );
+
+    expect(context.partner.jobDetail).toBe('IT·개발');
+  });
+
+  it('상세 직군이 없으면 jobDetail 키가 없다', () => {
+    const context = buildRoleplayContext(
+      PARTNER,
+      { relationship: '썸 2주차', place: '카페' },
+      null,
+    );
+
+    expect(context.partner).not.toHaveProperty('jobDetail');
+  });
+});
+
 describe('toChatHistory', () => {
   it('내 메시지는 user, 상대 메시지는 model로 바꾼다', () => {
     const history = toChatHistory([
