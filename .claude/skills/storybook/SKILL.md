@@ -17,6 +17,7 @@ description: Use when creating or modifying Storybook stories (*.stories.tsx) �
 ## 규칙
 
 - 실제 컴포넌트를 렌더한다. 스토리 안에서 UI를 새로 구현하지 않는다 (타이포·컬러 문서는 예외).
+- 스타일·디자인 요소(색·폰트·여백·정렬·보더·애니메이션)의 확인은 테스트가 아니라 스토리가 담당한다. variant·상태별 스토리로 눈에 보이게 남긴다.
 - `Molecules/`는 기존 컴포넌트만 조합한다. 새 원자 컴포넌트가 필요하면 만들지 말고 사용자에게 보고한 뒤 지시를 기다린다.
 - 색은 `tailwind.config.js` 토큰 클래스만 쓴다. 없는 색은 토큰을 먼저 등록한다. `text-[#1E1E1F]` 같은 arbitrary hex와 `style={{}}`는 금지.
 - 상수 배열 + `.map()` 렌더링 금지. 반복되더라도 요소마다 직접 마크업한다.
