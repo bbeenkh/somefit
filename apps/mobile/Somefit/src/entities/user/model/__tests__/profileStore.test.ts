@@ -1,4 +1,6 @@
+import EncryptedStorage from 'react-native-encrypted-storage';
 import { useProfileStore } from '../profileStore';
+import { STORAGE_KEYS } from '@/shared/lib';
 import type { IProfileFields } from '@/shared/types';
 
 /** 테스트용 프로필 입력값 */
@@ -38,5 +40,16 @@ describe('useProfileStore', () => {
     useProfileStore.getState().clear();
 
     expect(useProfileStore.getState().profile).toBeNull();
+  });
+
+  it('setProfile하면 암호화 저장소에 내 정보를 기록한다', async () => {
+    useProfileStore.getState().setProfile(INPUT);
+    // persist의 쓰기는 비동기라 한 틱 넘긴 뒤에 확인한다
+    await Promise.resolve();
+
+    expect(EncryptedStorage.setItem).toHaveBeenCalledWith(
+      STORAGE_KEYS.profile,
+      expect.stringContaining('보빈'),
+    );
   });
 });

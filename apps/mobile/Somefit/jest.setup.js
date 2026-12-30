@@ -76,10 +76,33 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   multiSet: jest.fn(() => Promise.resolve()),
 }));
 
+// 암호화 저장소는 네이티브라 테스트에서 메모리 Map으로 대체한다.
+// 항상 null을 주면 저장->복원 왕복을 검증할 수 없어 실제로 값을 담아둔다.
+// (mock 프리픽스 + 모듈 스코프여야 jest.mock 팩토리 안에서 참조할 수 있다)
+const mockEncryptedStore = new Map();
+global.mockEncryptedStore = mockEncryptedStore;
+
 jest.mock('react-native-encrypted-storage', () => ({
-  setItem: jest.fn(() => Promise.resolve()),
-  getItem: jest.fn(() => Promise.resolve(null)),
-  removeItem: jest.fn(() => Promise.resolve()),
+  __esModule: true,
+  default: {
+    setItem: jest.fn((key, value) => {
+      mockEncryptedStore.set(key, value);
+      return Promise.resolve();
+    }),
+    getItem: jest.fn(key =>
+      Promise.resolve(
+        mockEncryptedStore.has(key) ? mockEncryptedStore.get(key) : null,
+      ),
+    ),
+    removeItem: jest.fn(key => {
+      mockEncryptedStore.delete(key);
+      return Promise.resolve();
+    }),
+    clear: jest.fn(() => {
+      mockEncryptedStore.clear();
+      return Promise.resolve();
+    }),
+  },
 }));
 
 jest.mock('react-native-screens', () => ({
