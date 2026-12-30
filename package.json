@@ -1,11 +1,11 @@
 {
-  "name": "somefit",
-  "description": "썸핏",
+  "name": "somedoc",
+  "description": "썸닥 - 나만의 데이트 닥터",
   "private": true,
   "scripts": {
-    "server:local":"pnpm --filter somefit-server local",
-    "android:local":"pnpm --filter somefit-mobile android",
-    "ios:local":"pnpm --filter somefit-mobile ios",
+    "server:local":"pnpm --filter somedoc-server local",
+    "android:local":"pnpm --filter somedoc-mobile android",
+    "ios:local":"pnpm --filter somedoc-mobile ios",
     "build": "turbo run build",
     "local": "turbo run local",
     "lint": "turbo run lint",
@@ -13,7 +13,7 @@
     "check-types": "turbo run check-types",
     "prepare": "husky",
     "test": "turbo run test",
-    "test:e2e": "pnpm --filter somefit-web test:e2e"
+    "test:e2e": "pnpm --filter somedoc-web test:e2e"
   },
   "devDependencies": {
     "husky": "^9.1.7",

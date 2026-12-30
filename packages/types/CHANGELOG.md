@@ -1,4 +1,4 @@
-# @somefit/types
+# @somedoc/types
 
 ## 0.2.0
 

@@ -1,4 +1,4 @@
-import { defineNodeConfig } from '@somefit/testing-config';
+import { defineNodeConfig } from '@somedoc/testing-config';
 
 export default defineNodeConfig({
   test: {

@@ -1,5 +1,5 @@
 ---
-name: Somefit
+name: Somedoc
 colors:
   # Primary Hot Core
   primary: '#FF5A26'
@@ -86,7 +86,7 @@ spacing:
 
 ## Brand & Style
 
-Somefit is a dark-themed interface built around high-contrast fiery tones. The design system conveys intensity and momentum.
+Somedoc is a dark-themed interface built around high-contrast fiery tones. The design system conveys intensity and momentum.
 
 The aesthetic blends **Dark Mode** with **Hot Core** accents. The deep charcoal backgrounds (#0D0B0A, #171311) create a dramatic canvas where orange/red primary colors (#FF5A26, #FF2E00) and amber accents (#FF9F1C) represent energy, growth, and urgency.
 

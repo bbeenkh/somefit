@@ -6,10 +6,10 @@ UI를 만들 때 이 문서를 먼저 보고, **기존 컴포넌트를 우선 �
 
 ## 위치
 
-- **경로**: `apps/mobile/Somefit/src/shared/ui/`
-- **배럴**: `apps/mobile/Somefit/src/shared/ui/index.ts`
+- **경로**: `apps/mobile/Somedoc/src/shared/ui/`
+- **배럴**: `apps/mobile/Somedoc/src/shared/ui/index.ts`
 - **import**: `import { Button, Typography } from '@/shared/ui';`
-- **토큰 원본**: `apps/mobile/Somefit/tailwind.theme.cjs` (색·간격·radius·fontSize 단일 출처)
+- **토큰 원본**: `apps/mobile/Somedoc/tailwind.theme.cjs` (색·간격·radius·fontSize 단일 출처)
 - **네이티브 prop용 색상값**: `colorTokens` (`@/shared/ui`) — `placeholderTextColor` 처럼 className을 못 쓰는 자리에만
 
 별도 npm 패키지가 아니라 앱 소스입니다. 스타일은 NativeWind className으로만 주고,

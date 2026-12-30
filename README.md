@@ -1,4 +1,4 @@
-# 썸핏 (somefit)
+# 썸닥 (somedoc) — 나만의 데이트 닥터
 
 Web, Server, Mobile 3개 앱을 포함하는 **Turborepo 모노레포** 구조로 구성되어 있습니다.
 
@@ -14,7 +14,7 @@ Web, Server, Mobile 3개 앱을 포함하는 **Turborepo 모노레포** 구조�
 | **TypeScript**      | 5.8 ~ 6.0                          |
 | **린트 / 포맷**     | ESLint 9 (FlatConfig) + Prettier 3 |
 | **모노레포**        | Turborepo 2.9 + pnpm 9.0           |
-| **디자인시스템**    | apps/mobile/Somefit/src/shared/ui  |
+| **디자인시스템**    | apps/mobile/Somedoc/src/shared/ui  |
 
 ## 커맨드 정리
 
@@ -39,8 +39,8 @@ pnpm check-types
 pnpm format
 
 # 특정 패키지만 실행
-pnpm --filter somefit-web local
-pnpm --filter somefit-server local
+pnpm --filter somedoc-web local
+pnpm --filter somedoc-server local
 ```
 
 ## 각 모듈 정의
@@ -49,13 +49,13 @@ pnpm --filter somefit-server local
 
 | 앱         | 경로                          | 설명                                                                                                       |
 | ---------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Web**    | `apps/web/somefit-web/`       | TanStack Start + Vite 기반 프론트엔드. Tailwind CSS로 스타일링하며, Vitest + Testing Library로 테스트 수행 |
-| **Server** | `apps/server/somefit-server/` | Hono 기반 백엔드 API 서버. tsx로 개발 시 핫 리로드 지원                                                    |
-| **Mobile** | `apps/mobile/Somefit/`        | React Native 기반 모바일 앱. Android / iOS 동시 지원                                                       |
+| **Web**    | `apps/web/somedoc-web/`       | TanStack Start + Vite 기반 프론트엔드. Tailwind CSS로 스타일링하며, Vitest + Testing Library로 테스트 수행 |
+| **Server** | `apps/server/somedoc-server/` | Hono 기반 백엔드 API 서버. tsx로 개발 시 핫 리로드 지원                                                    |
+| **Mobile** | `apps/mobile/Somedoc/`        | React Native 기반 모바일 앱. Android / iOS 동시 지원                                                       |
 
 ### packages
 
 | 패키지                | 이름                         | 설명                                               |
 | --------------------- | ---------------------------- | -------------------------------------------------- |
-| **typescript-config** | `@somefit/typescript-config` | 공용 tsconfig 프리셋 (base, nextjs, react-library) |
-| **eslint-config**     | `@somefit/eslint-config`     | 공용 ESLint 설정 (base, next, react-internal)      |
+| **typescript-config** | `@somedoc/typescript-config` | 공용 tsconfig 프리셋 (base, nextjs, react-library) |
+| **eslint-config**     | `@somedoc/eslint-config`     | 공용 ESLint 설정 (base, next, react-internal)      |

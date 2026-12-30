@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-Bundle id/App id: com.bnlab.somefit
+Bundle id/App id: com.bnlab.somedoc
 
 # Project Summary
 
@@ -47,27 +47,27 @@ Bundle id/App id: com.bnlab.somefit
 ## Architecture
 
 ```
-somefit/
+somedoc/
 ├── apps/
-│   ├── mobile/Somefit/            # React Native 모바일 앱 (somefit-mobile)
-│   └── server/somefit-server/     # NestJS 백엔드 서버 (somefit-server)
+│   ├── mobile/Somedoc/            # React Native 모바일 앱 (somedoc-mobile)
+│   └── server/somedoc-server/     # NestJS 백엔드 서버 (somedoc-server)
 ├── packages/
-│   │                                  # (ui 패키지 제거됨 — 디자인시스템은 apps/mobile/Somefit/src/shared/ui)
-│   ├── authmanager/                   # @somefit/authmanager — 인증 상태 관리 (Zustand)
-│   ├── schemas/                       # @somefit/schemas — 공용 Zod 스키마
-│   ├── types/                         # @somefit/types — 공용 TypeScript 타입
-│   ├── enums/                         # @somefit/enums — 공용 열거형
-│   ├── utils/                         # @somefit/utils — 유틸 함수 (dayjs, lodash-es)
-│   ├── testing-config/                # @somefit/testing-config — Vitest 프리셋 (react/node)
-│   ├── typescript-config/             # @somefit/typescript-config — 공용 tsconfig
-│   └── eslint-config/                 # @somefit/eslint-config — ESLint FlatConfig
+│   │                                  # (ui 패키지 제거됨 — 디자인시스템은 apps/mobile/Somedoc/src/shared/ui)
+│   ├── authmanager/                   # @somedoc/authmanager — 인증 상태 관리 (Zustand)
+│   ├── schemas/                       # @somedoc/schemas — 공용 Zod 스키마
+│   ├── types/                         # @somedoc/types — 공용 TypeScript 타입
+│   ├── enums/                         # @somedoc/enums — 공용 열거형
+│   ├── utils/                         # @somedoc/utils — 유틸 함수 (dayjs, lodash-es)
+│   ├── testing-config/                # @somedoc/testing-config — Vitest 프리셋 (react/node)
+│   ├── typescript-config/             # @somedoc/typescript-config — 공용 tsconfig
+│   └── eslint-config/                 # @somedoc/eslint-config — ESLint FlatConfig
 ├── turbo.json
 └── pnpm-workspace.yaml
 ```
 
 **Key patterns:**
 
-- 디자인시스템 컴포넌트는 `apps/mobile/Somefit/src/shared/ui`에 있고 `@/shared/ui`로 import 한다
+- 디자인시스템 컴포넌트는 `apps/mobile/Somedoc/src/shared/ui`에 있고 `@/shared/ui`로 import 한다
 - Mobile: FSD 폴더구조 (app/pages/widgets/features/entities/shared)
 - Mobile 내비게이션: React Navigation 7 (native-stack + bottom-tabs)
 - Server: NestJS 모듈 구조 + Supabase DB + Google Generative AI
@@ -94,7 +94,7 @@ somefit/
 | **TypeScript**      | 5.9.2 (root) / 5.8.3 (apps)                      |
 | **린트/포맷**       | ESLint 9 (FlatConfig) + Prettier 3               |
 | **모노레포**        | Turborepo 2.10 + pnpm 9.15                       |
-| **디자인시스템**    | apps/mobile/Somefit/src/shared/ui (25+ 컴포넌트) |
+| **디자인시스템**    | apps/mobile/Somedoc/src/shared/ui (25+ 컴포넌트) |
 
 ### 타입정의 규칙
 

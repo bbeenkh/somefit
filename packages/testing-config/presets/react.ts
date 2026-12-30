@@ -37,9 +37,9 @@ const mockStaticAssetsPlugin: Plugin = {
  * ---
  * @example
  * // vitest.config.ts
- * import { defineReactConfig } from '@somefit/testing-config'
+ * import { defineReactConfig } from '@somedoc/testing-config'
  * export default defineReactConfig({
- *   test: { setupFiles: ['@somefit/testing-config/setup/radix-polyfill'] }
+ *   test: { setupFiles: ['@somedoc/testing-config/setup/radix-polyfill'] }
  * })
  */
 export function defineReactConfig(
@@ -69,7 +69,7 @@ export function defineReactConfig(
       globals: true,
       environment: 'jsdom',
       setupFiles: [
-        '@somefit/testing-config/setup/jest-dom',
+        '@somedoc/testing-config/setup/jest-dom',
         ...extraSetupArray,
       ],
       exclude: ['**/node_modules/**', '**/dist/**'],

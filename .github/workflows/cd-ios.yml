@@ -23,7 +23,7 @@ jobs:
     runs-on: macos-15
     defaults:
       run:
-        working-directory: apps/mobile/Somefit
+        working-directory: apps/mobile/Somedoc
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +38,7 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
-          working-directory: apps/mobile/Somefit
+          working-directory: apps/mobile/Somedoc
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -50,8 +50,8 @@ jobs:
       - name: Cache CocoaPods
         uses: actions/cache@v4
         with:
-          path: apps/mobile/Somefit/ios/Pods
-          key: pods-${{ hashFiles('apps/mobile/Somefit/ios/Podfile.lock') }}
+          path: apps/mobile/Somedoc/ios/Pods
+          key: pods-${{ hashFiles('apps/mobile/Somedoc/ios/Podfile.lock') }}
           restore-keys: pods-
 
       - name: Install Pods

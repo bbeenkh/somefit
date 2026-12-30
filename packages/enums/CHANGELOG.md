@@ -1,4 +1,4 @@
-# @somefit/enums
+# @somedoc/enums
 
 ## 0.2.0
 

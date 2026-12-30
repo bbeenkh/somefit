@@ -1,5 +1,5 @@
 {
-  "name": "@somefit/testing-config",
+  "name": "@somedoc/testing-config",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -30,7 +30,7 @@
     "check-types": "tsc --noEmit"
   },
   "devDependencies": {
-    "@somefit/typescript-config": "workspace:*",
+    "@somedoc/typescript-config": "workspace:*",
     "@testing-library/jest-dom": "*",
     "@vitejs/plugin-react": "*",
     "msw": "*",

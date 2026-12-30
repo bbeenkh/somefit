@@ -10,7 +10,7 @@ import { defineConfig } from 'vitest/config';
  * ---
  * @example
  * // vitest.config.ts
- * import { defineNodeConfig } from '@somefit/testing-config'
+ * import { defineNodeConfig } from '@somedoc/testing-config'
  * export default defineNodeConfig()
  */
 export function defineNodeConfig(

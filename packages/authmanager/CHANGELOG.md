@@ -1,4 +1,4 @@
-# @somefit/authmanager
+# @somedoc/authmanager
 
 ## 0.1.1
 

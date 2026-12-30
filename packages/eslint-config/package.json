@@ -1,5 +1,5 @@
 {
-  "name": "@somefit/eslint-config",
+  "name": "@somedoc/eslint-config",
   "version": "0.0.0",
   "type": "module",
   "private": true,

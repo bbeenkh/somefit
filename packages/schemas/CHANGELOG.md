@@ -1,4 +1,4 @@
-# @somefit/schemas
+# @somedoc/schemas
 
 ## 0.2.0
 
