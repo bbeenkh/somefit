@@ -28,6 +28,8 @@ export const chatRoleplayProfileSchema = z.object({
   mbti: z.string().min(1),
   /** 직업군 */
   job: z.string().min(1),
+  /** 상세 직군 (선택사항) */
+  jobDetail: z.string().min(1).optional(),
   /** 연애 스타일 */
   datingStyle: z.string().min(1),
 });
