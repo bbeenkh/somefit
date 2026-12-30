@@ -10,6 +10,8 @@ import { PERSONAS, buildRoleplayPrompt } from './personas';
  * - 간단설명: Gemini API를 이용한 챗봇 대화 처리 서비스
  * - 제약사항 및 특이사항:
  *   - GEMINI_API_KEY는 첫 호출 시점에 읽는다 (키 없이도 모듈 로딩·테스트는 가능)
+ *   - 모델은 GEMINI_MODEL로 바꿀 수 있다. 기본값은 flash-lite 별칭 — 특정 버전을
+ *     핀으로 박으면 그 모델이 503(과부하)일 때 대화가 통째로 멈춘다
  * ---
  * @example
  * const response = await chatService.chat(messages, 'default')
@@ -55,7 +57,9 @@ export class ChatService {
     const systemPrompt = context
       ? buildRoleplayPrompt(context)
       : (PERSONAS[persona] ?? PERSONAS['default']!);
-    const model = this.client.getGenerativeModel({ model: 'gemini-3.6-flash' });
+    const model = this.client.getGenerativeModel({
+      model: process.env.GEMINI_MODEL ?? 'gemini-flash-lite-latest',
+    });
     const history = messages.slice(0, -1).map(msg => ({
       role: msg.role,
       parts: [{ text: msg.content }],

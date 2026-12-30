@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "android": "ENVFILE=.env.production react-native run-android",
+    "android": "adb reverse tcp:8080 tcp:8080; ENVFILE=.env.production react-native run-android",
     "android:apk": "ENVFILE=.env.production sh -c 'cd android && ./gradlew assembleRelease' && open android/app/build/outputs/apk/release",
     "ios": "ENVFILE=.env.production react-native run-ios",
     "check-types": "tsc --noEmit",
