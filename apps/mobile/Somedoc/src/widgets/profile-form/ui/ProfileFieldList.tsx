@@ -53,7 +53,9 @@ export function ProfileFieldList({ profile }: { profile: IProfileFields }) {
       <ProfileRow
         label="직업"
         value={
-          profile.jobDetail ? `${profile.job}·${profile.jobDetail}` : profile.job
+          profile.jobDetail
+            ? `${profile.job}·${profile.jobDetail}`
+            : profile.job
         }
       />
       <ProfileRow label="연애 스타일" value={profile.datingStyle} />
