@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { encryptedStateStorage, STORAGE_KEYS } from '@/shared/lib';
 import type { IProfileFields } from '@/shared/types';
 
 /**
@@ -22,15 +24,23 @@ interface IProfileState {
  * - 간단설명: 내 정보 1건을 보관하는 스토어
  * - 제약사항 및 특이사항:
  *   - 내 정보는 1개만 등록 가능하다는 기획을 단일 객체 구조로 보장한다
- *   - 영속화하지 않으므로 앱을 다시 켜면 비어 있다 (영속화는 별도 티켓)
+ *   - 암호화 저장소(iOS Keychain / Android EncryptedSharedPreferences)에 영속화된다
  * ---
  * @example
  * const profile = useProfileStore(s => s.profile);
  */
-export const useProfileStore = create<IProfileState>(set => ({
-  profile: null,
+export const useProfileStore = create<IProfileState>()(
+  persist(
+    set => ({
+      profile: null,
 
-  setProfile: profile => set({ profile }),
+      setProfile: profile => set({ profile }),
 
-  clear: () => set({ profile: null }),
-}));
+      clear: () => set({ profile: null }),
+    }),
+    {
+      name: STORAGE_KEYS.profile,
+      storage: createJSONStorage(() => encryptedStateStorage),
+    },
+  ),
+);

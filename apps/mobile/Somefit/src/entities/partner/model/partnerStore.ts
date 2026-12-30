@@ -1,6 +1,7 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import type { IProfileFields } from '@/shared/types';
-import { createId } from '@/shared/lib';
+import { STORAGE_KEYS, createId, encryptedStateStorage } from '@/shared/lib';
 import type { IPartner } from '../types/partner.types';
 
 /**
@@ -31,33 +32,41 @@ interface IPartnerState {
  * ---
  * - 간단설명: 상대방 정보를 복수로 보관하는 스토어
  * - 제약사항 및 특이사항:
- *   - 영속화하지 않으므로 앱을 다시 켜면 비어 있다 (영속화는 별도 티켓)
+ *   - 암호화 저장소(iOS Keychain / Android EncryptedSharedPreferences)에 영속화된다
  * ---
  * @example
  * const partners = usePartnerStore(s => s.partners);
  */
-export const usePartnerStore = create<IPartnerState>((set, get) => ({
-  partners: [],
+export const usePartnerStore = create<IPartnerState>()(
+  persist(
+    (set, get) => ({
+      partners: [],
 
-  add: fields => {
-    const id = createId();
-    set(state => ({ partners: [...state.partners, { ...fields, id }] }));
-    return id;
-  },
+      add: fields => {
+        const id = createId();
+        set(state => ({ partners: [...state.partners, { ...fields, id }] }));
+        return id;
+      },
 
-  update: (id, fields) =>
-    set(state => ({
-      partners: state.partners.map(partner =>
-        partner.id === id ? { ...fields, id } : partner,
-      ),
-    })),
+      update: (id, fields) =>
+        set(state => ({
+          partners: state.partners.map(partner =>
+            partner.id === id ? { ...fields, id } : partner,
+          ),
+        })),
 
-  remove: id =>
-    set(state => ({
-      partners: state.partners.filter(partner => partner.id !== id),
-    })),
+      remove: id =>
+        set(state => ({
+          partners: state.partners.filter(partner => partner.id !== id),
+        })),
 
-  clear: () => set({ partners: [] }),
+      clear: () => set({ partners: [] }),
 
-  findById: id => get().partners.find(partner => partner.id === id),
-}));
+      findById: id => get().partners.find(partner => partner.id === id),
+    }),
+    {
+      name: STORAGE_KEYS.partners,
+      storage: createJSONStorage(() => encryptedStateStorage),
+    },
+  ),
+);

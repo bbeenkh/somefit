@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { createId } from '@/shared/lib';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { STORAGE_KEYS, createId, encryptedStateStorage } from '@/shared/lib';
 import type {
   IChatMessageItem,
   IChatSession,
@@ -57,76 +58,92 @@ interface IChatSessionState {
  *   - 내 메시지를 보낼 때만 턴이 오르고, 10턴에 도달하면 자동으로 종료 상태가 된다
  *   - 종료된 세션에는 메시지를 더 추가할 수 없다
  *   - 캐릭터 반응·채점은 이 스토어의 책임이 아니다 (별도 티켓)
+ *   - 암호화 저장소(iOS Keychain / Android EncryptedSharedPreferences)에 영속화된다
  * ---
  * @example
  * const sessionId = useChatSessionStore.getState().createSession(partnerId, situationId);
  */
-export const useChatSessionStore = create<IChatSessionState>((set, get) => ({
-  sessions: {},
-  lastSessionId: null,
+export const useChatSessionStore = create<IChatSessionState>()(
+  persist(
+    (set, get) => ({
+      sessions: {},
+      lastSessionId: null,
 
-  createSession: (partnerId, situationId) => {
-    const id = createId();
+      createSession: (partnerId, situationId) => {
+        const id = createId();
 
-    set(state => ({
-      sessions: {
-        ...state.sessions,
-        [id]: {
-          id,
-          partnerId,
-          situationId,
-          messages: [],
-          turn: 0,
-          completed: false,
-        },
-      },
-      lastSessionId: id,
-    }));
-
-    return id;
-  },
-
-  appendMessage: (sessionId, message) => {
-    const session = get().sessions[sessionId];
-    if (!session) return;
-    // 턴을 다 쓰면 내 메시지만 막는다. 마지막 턴의 상대 응답은 들어와야 한다
-    if (message.mine && session.turn >= MAX_CHAT_TURN) return;
-
-    const turn = message.mine ? session.turn + 1 : session.turn;
-
-    set(state => ({
-      sessions: {
-        ...state.sessions,
-        [sessionId]: {
-          ...session,
-          messages: [
-            ...session.messages,
-            {
-              ...message,
-              id: createId(),
-              time: formatMessageTime(new Date()),
+        set(state => ({
+          sessions: {
+            ...state.sessions,
+            [id]: {
+              id,
+              partnerId,
+              situationId,
+              messages: [],
+              turn: 0,
+              completed: false,
             },
-          ],
-          turn,
-          completed: turn >= MAX_CHAT_TURN,
-        },
+          },
+          lastSessionId: id,
+        }));
+
+        return id;
       },
-    }));
-  },
 
-  reset: sessionId => {
-    const session = get().sessions[sessionId];
-    if (!session) return;
+      appendMessage: (sessionId, message) => {
+        const session = get().sessions[sessionId];
+        if (!session) return;
+        // 턴을 다 쓰면 내 메시지만 막는다. 마지막 턴의 상대 응답은 들어와야 한다
+        if (message.mine && session.turn >= MAX_CHAT_TURN) return;
 
-    set(state => ({
-      sessions: {
-        ...state.sessions,
-        [sessionId]: { ...session, messages: [], turn: 0, completed: false },
+        const turn = message.mine ? session.turn + 1 : session.turn;
+
+        set(state => ({
+          sessions: {
+            ...state.sessions,
+            [sessionId]: {
+              ...session,
+              messages: [
+                ...session.messages,
+                {
+                  ...message,
+                  id: createId(),
+                  time: formatMessageTime(new Date()),
+                },
+              ],
+              turn,
+              completed: turn >= MAX_CHAT_TURN,
+            },
+          },
+        }));
       },
-    }));
-  },
 
-  clear: () => set({ sessions: {}, lastSessionId: null }),
+      reset: sessionId => {
+        const session = get().sessions[sessionId];
+        if (!session) return;
 
-  findById: id => get().sessions[id],
-}));
+        set(state => ({
+          sessions: {
+            ...state.sessions,
+            [sessionId]: {
+              ...session,
+              messages: [],
+              turn: 0,
+              completed: false,
+            },
+          },
+        }));
+      },
+
+      clear: () => set({ sessions: {}, lastSessionId: null }),
+
+      findById: id => get().sessions[id],
+    }),
+    {
+      // ponytail: 세션을 전량 저장한다. 대화가 쌓이면 Keychain 쓰기가 느려지므로
+      // 체감될 만큼 느려지면 partialize로 최근 N개만 남긴다
+      name: STORAGE_KEYS.chatSessions,
+      storage: createJSONStorage(() => encryptedStateStorage),
+    },
+  ),
+);
