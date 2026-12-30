@@ -3,10 +3,11 @@
   "description": "썸핏",
   "private": true,
   "scripts": {
+    "server:local":"pnpm --filter somefit-server local",
+    "android:local":"pnpm --filter somefit-mobile android",
+    "ios:local":"pnpm --filter somefit-mobile ios",
     "build": "turbo run build",
     "local": "turbo run local",
-    "android": "pnpm --filter somefit-mobile android",
-    "ios": "pnpm --filter somefit-mobile ios",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
