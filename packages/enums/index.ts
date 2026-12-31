@@ -99,3 +99,99 @@ export function isValidJobPair(category: string, detail?: string): boolean {
 
   return Boolean(getJobDetails(category)?.includes(detail));
 }
+
+/**
+ * # GENDER_OPTIONS
+ * ---
+ * - 간단설명: 성별 선택지 (프로필 입력)
+ * - 제약사항 및 특이사항:
+ *   - JOB_CATEGORIES와 같은 이유로 고정 옵션이다. 프로필 값은 AI 프롬프트에 그대로
+ *     들어가므로 자유 입력을 열면 프롬프트 인젝션 통로가 된다
+ * ---
+ * @example
+ * GENDER_OPTIONS.includes('여성') // true
+ */
+export const GENDER_OPTIONS = ['여성', '남성'] as const;
+
+/** 성별 */
+export type Gender = (typeof GENDER_OPTIONS)[number];
+
+/**
+ * # MBTI_TYPES
+ * ---
+ * - 간단설명: MBTI 16유형 선택지
+ * - 제약사항 및 특이사항:
+ *   - 스토리보드 그리드 순서(4열 × 4행)를 그대로 따른다. 화면이 이 순서대로 그린다
+ * ---
+ * @example
+ * MBTI_TYPES.includes('ENFP') // true
+ */
+export const MBTI_TYPES = [
+  'ISTJ',
+  'ISFJ',
+  'INFJ',
+  'INTJ',
+  'ISTP',
+  'ISFP',
+  'INFP',
+  'INTP',
+  'ESTP',
+  'ESFP',
+  'ENFP',
+  'ENTP',
+  'ESTJ',
+  'ESFJ',
+  'ENFJ',
+  'ENTJ',
+] as const;
+
+/** MBTI 유형 */
+export type MbtiType = (typeof MBTI_TYPES)[number];
+
+/**
+ * # DATING_STYLE_OPTIONS
+ * ---
+ * - 간단설명: 연애 스타일 선택지 (자가진단)
+ * ---
+ * @example
+ * DATING_STYLE_OPTIONS.includes('리드형') // true
+ */
+export const DATING_STYLE_OPTIONS = ['리드형', '맞춤형', '반반'] as const;
+
+/** 연애 스타일 */
+export type DatingStyle = (typeof DATING_STYLE_OPTIONS)[number];
+
+/**
+ * # RELATIONSHIP_OPTIONS
+ * ---
+ * - 간단설명: 관계 단계 선택지 (대화 상황 입력)
+ * - 제약사항 및 특이사항:
+ *   - 롤플레이 프롬프트에 그대로 들어가는 값이라 고정 옵션으로만 받는다
+ * ---
+ * @example
+ * RELATIONSHIP_OPTIONS.includes('썸 2주차') // true
+ */
+export const RELATIONSHIP_OPTIONS = [
+  '첫 소개팅',
+  '썸 2주차',
+  '연애 3개월',
+  '권태기',
+] as const;
+
+/** 관계 단계 */
+export type Relationship = (typeof RELATIONSHIP_OPTIONS)[number];
+
+/**
+ * # PLACE_OPTIONS
+ * ---
+ * - 간단설명: 대화 장소 선택지 (대화 상황 입력)
+ * - 제약사항 및 특이사항:
+ *   - 롤플레이 프롬프트에 그대로 들어가는 값이라 고정 옵션으로만 받는다
+ * ---
+ * @example
+ * PLACE_OPTIONS.includes('카페') // true
+ */
+export const PLACE_OPTIONS = ['카페', '식당', '메신저', '없음'] as const;
+
+/** 대화 장소 */
+export type Place = (typeof PLACE_OPTIONS)[number];

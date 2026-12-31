@@ -1,14 +1,5 @@
 /**
- * 관계 단계 선택지
+ * 대화 상황 입력 선택지
+ * - 서버 검증과 같은 값을 써야 해서 @somedoc/enums에 두고 여기서는 재노출만 한다
  */
-export const RELATIONSHIP_OPTIONS = [
-  '첫 소개팅',
-  '썸 2주차',
-  '연애 3개월',
-  '권태기',
-] as const;
-
-/**
- * 대화 장소 선택지
- */
-export const PLACE_OPTIONS = ['카페', '식당', '메신저', '없음'] as const;
+export { RELATIONSHIP_OPTIONS, PLACE_OPTIONS } from '@somedoc/enums';
