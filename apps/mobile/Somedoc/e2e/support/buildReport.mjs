@@ -2,6 +2,7 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ARTIFACTS_ROOT = path.resolve(process.cwd(), 'artifacts');
 
@@ -186,7 +187,7 @@ function selfTest() {
   }
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--selftest')) {
     selfTest();
   } else {
