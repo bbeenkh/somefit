@@ -3,8 +3,8 @@ import { View } from 'react-native';
 import { Typography, Input } from '@/shared/ui';
 import {
   DATING_STYLE_OPTIONS,
-  JOB_DETAIL_OPTIONS,
   JOB_OPTIONS,
+  getJobDetails,
 } from '../lib/constants';
 import { ChoiceGrid } from '@/shared/ui/ChoiceGrid';
 import { DateField } from '@/shared/ui/DateField';
@@ -13,6 +13,9 @@ import { FormScaffold } from './FormScaffold';
 
 /** 이름 입력 최대 길이 */
 const NAME_MAX_LENGTH = 10;
+
+/** 상세 직군을 고르지 않음을 뜻하는 선택지. 저장값으로는 나가지 않고 undefined로 바뀐다 */
+const JOB_DETAIL_NONE = '선택 안 함';
 
 /** 2단계에서 모으는 값 */
 export type ProfileDetailValues = Pick<
@@ -41,7 +44,9 @@ interface IProfileDetailStepProps {
  * - 제약사항 및 특이사항:
  *   - 내 정보 / 상대방 정보 두 플로우가 같은 폼을 쓰므로 문구와 초기값만 주입받는다
  *   - 네 항목을 모두 채우기 전에는 저장할 수 없다 (상세 직군은 선택사항)
+ *   - 상세 직군은 선택 항목이다. '선택 안 함' 선택지로 건너뛸 수 있다
  *   - 직업군을 바꾸면 이전에 고른 상세 직군은 초기화한다
+ *   - 상세 직군은 고정 선택지만 받는다 (자유 입력은 프롬프트 인젝션 통로가 된다)
  *   - 나이는 저장하지 않고 생년월일에서 계산한다
  * ---
  * @param guideMessage 말풍선 안내 문구
@@ -65,7 +70,7 @@ export function ProfileDetailStep({
   const [jobDetail, setJobDetail] = useState(initial?.jobDetail);
 
   const completed = Boolean(name && birthDate && datingStyle && job);
-  const jobDetailOptions = job ? JOB_DETAIL_OPTIONS[job] : undefined;
+  const jobDetailOptions = getJobDetails(job);
 
   return (
     <FormScaffold
@@ -125,9 +130,11 @@ export function ProfileDetailStep({
         <ChoiceGrid
           label="상세 직군"
           hint="선택"
-          options={jobDetailOptions}
-          value={jobDetail}
-          onChange={setJobDetail}
+          options={[...jobDetailOptions, JOB_DETAIL_NONE]}
+          value={jobDetail ?? JOB_DETAIL_NONE}
+          onChange={next =>
+            setJobDetail(next === JOB_DETAIL_NONE ? undefined : next)
+          }
           columns={2}
         />
       ) : null}
