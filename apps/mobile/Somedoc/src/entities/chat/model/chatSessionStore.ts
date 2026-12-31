@@ -42,6 +42,8 @@ interface IChatSessionState {
     sessionId: string,
     message: Pick<IChatMessageItem, 'text' | 'mine'>,
   ) => void;
+  /** 마지막 메시지를 되돌린다 (전송 실패 취소용) */
+  cancelLastMessage: (sessionId: string) => void;
   /** 메시지와 턴만 초기화한다 (다시 시도) */
   reset: (sessionId: string) => void;
   /** 모든 세션 삭제 */
@@ -57,6 +59,7 @@ interface IChatSessionState {
  * - 제약사항 및 특이사항:
  *   - 내 메시지를 보낼 때만 턴이 오르고, 10턴에 도달하면 자동으로 종료 상태가 된다
  *   - 종료된 세션에는 메시지를 더 추가할 수 없다
+ *   - 전송이 실패하면 cancelLastMessage로 마지막 메시지와 턴을 되돌린다
  *   - 캐릭터 반응·채점은 이 스토어의 책임이 아니다 (별도 티켓)
  *   - 암호화 저장소(iOS Keychain / Android EncryptedSharedPreferences)에 영속화된다
  * ---
@@ -111,6 +114,29 @@ export const useChatSessionStore = create<IChatSessionState>()(
                   time: formatMessageTime(new Date()),
                 },
               ],
+              turn,
+              completed: turn >= MAX_CHAT_TURN,
+            },
+          },
+        }));
+      },
+
+      cancelLastMessage: sessionId => {
+        const session = get().sessions[sessionId];
+        if (!session) return;
+
+        const last = session.messages[session.messages.length - 1];
+        if (!last) return;
+
+        // 턴을 올린 건 내 메시지뿐이므로 되돌릴 때도 내 메시지만 내린다
+        const turn = last.mine ? session.turn - 1 : session.turn;
+
+        set(state => ({
+          sessions: {
+            ...state.sessions,
+            [sessionId]: {
+              ...session,
+              messages: session.messages.slice(0, -1),
               turn,
               completed: turn >= MAX_CHAT_TURN,
             },

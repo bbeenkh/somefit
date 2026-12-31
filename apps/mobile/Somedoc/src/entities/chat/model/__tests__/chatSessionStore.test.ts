@@ -111,6 +111,62 @@ describe('useChatSessionStore', () => {
     expect(messages[messages.length - 1]?.text).toBe('마지막 응답');
   });
 
+  describe('AC-2 채팅 취소', () => {
+    it('취소하면 마지막 메시지가 사라지고 턴이 되돌아간다', () => {
+      const id = useChatSessionStore.getState().createSession('p1', 's1');
+      useChatSessionStore
+        .getState()
+        .appendMessage(id, { text: '안녕', mine: true });
+
+      useChatSessionStore.getState().cancelLastMessage(id);
+
+      const session = useChatSessionStore.getState().findById(id);
+      expect(session?.messages).toEqual([]);
+      expect(session?.turn).toBe(0);
+    });
+
+    it('상대 메시지를 취소해도 턴은 줄지 않는다', () => {
+      const id = useChatSessionStore.getState().createSession('p1', 's1');
+      useChatSessionStore
+        .getState()
+        .appendMessage(id, { text: '안녕', mine: true });
+      useChatSessionStore
+        .getState()
+        .appendMessage(id, { text: '반가워', mine: false });
+
+      useChatSessionStore.getState().cancelLastMessage(id);
+
+      expect(useChatSessionStore.getState().findById(id)?.turn).toBe(1);
+    });
+
+    it('메시지가 없으면 취소해도 아무 일도 일어나지 않는다', () => {
+      const id = useChatSessionStore.getState().createSession('p1', 's1');
+
+      useChatSessionStore.getState().cancelLastMessage(id);
+
+      const session = useChatSessionStore.getState().findById(id);
+      expect(session?.messages).toEqual([]);
+      expect(session?.turn).toBe(0);
+    });
+  });
+
+  describe('AC-4 마지막 턴 실패', () => {
+    it('마지막 턴을 취소하면 종료 상태가 풀린다', () => {
+      const id = useChatSessionStore.getState().createSession('p1', 's1');
+      playUntilCompleted(id);
+
+      useChatSessionStore.getState().cancelLastMessage(id);
+
+      expect(useChatSessionStore.getState().findById(id)?.completed).toBe(true);
+
+      useChatSessionStore.getState().cancelLastMessage(id);
+
+      const session = useChatSessionStore.getState().findById(id);
+      expect(session?.turn).toBe(MAX_CHAT_TURN - 1);
+      expect(session?.completed).toBe(false);
+    });
+  });
+
   it('reset하면 메시지와 턴이 초기화되고 상대·상황은 유지된다', () => {
     const id = useChatSessionStore.getState().createSession('p1', 's1');
     playUntilCompleted(id);
