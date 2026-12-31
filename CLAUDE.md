@@ -78,7 +78,7 @@ somedoc/
 - 디자인시스템 컴포넌트는 `apps/mobile/Somedoc/src/shared/ui`에 있고 `@/shared/ui`로 import 한다
 - Mobile: FSD 폴더구조 (app/pages/widgets/features/entities/shared)
 - Mobile 내비게이션: React Navigation 7 (native-stack + bottom-tabs)
-- Server: NestJS 모듈 구조 + Supabase DB + Google Generative AI
+- Server: NestJS 모듈 구조 + Google Generative AI (DB 없음 — 상태를 서버에 두지 않는다)
 - TypeScript strict mode + ES2022 target
 - Turbo task pipeline: `build` depends on `^build`; `local` runs persistently with no cache
 
@@ -90,10 +90,10 @@ somedoc/
 | **모바일**          | React Native 0.85.3 (React 19.2)                 |
 | **스타일링**        | Tailwind CSS 4 + NativeWind 4                    |
 | **상태관리**        | Zustand 5 + Immer                                |
-| **데이터 페칭**     | TanStack Query 5 (mobile), Supabase (server)     |
+| **데이터 페칭**     | TanStack Query 5 (mobile)                        |
 | **유효성 검증**     | Zod 4                                            |
 | **AI**              | Google Generative AI (server)                    |
-| **인증**            | Firebase Auth + App Check                        |
+| **인증**            | 미구현 (Firebase는 Analytics 용도로만 설치)      |
 | **에러 트래킹**     | Sentry (react-native)                            |
 | **OTA 업데이트**    | Revopush (react-native-code-push)                |
 | **테스트 (Server)** | Vitest 4 + NestJS Testing                        |
