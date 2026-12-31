@@ -14,6 +14,8 @@ export interface IProfileFields {
   mbti: string;
   /** 직업군 */
   job: string;
+  /** 상세 직군 (직장인·전문직·프리랜서만, 선택사항) */
+  jobDetail?: string;
   /** 연애 스타일 (자가진단) */
   datingStyle: string;
 }

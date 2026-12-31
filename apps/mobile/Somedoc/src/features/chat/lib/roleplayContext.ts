@@ -24,6 +24,7 @@ function toRoleplayProfile(profile: IProfileFields): IChatRoleplayProfile {
     age: getAge(profile.birthDate),
     mbti: profile.mbti,
     job: profile.job,
+    ...(profile.jobDetail ? { jobDetail: profile.jobDetail } : {}),
     datingStyle: profile.datingStyle,
   };
 }

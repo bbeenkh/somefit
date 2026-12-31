@@ -50,7 +50,14 @@ export function ProfileFieldList({ profile }: { profile: IProfileFields }) {
 
       <ProfileRow label="성별" value={profile.gender} />
       <ProfileRow label="MBTI" value={profile.mbti} />
-      <ProfileRow label="직업" value={profile.job} />
+      <ProfileRow
+        label="직업"
+        value={
+          profile.jobDetail
+            ? `${profile.job}·${profile.jobDetail}`
+            : profile.job
+        }
+      />
       <ProfileRow label="연애 스타일" value={profile.datingStyle} />
     </CardUI>
   );

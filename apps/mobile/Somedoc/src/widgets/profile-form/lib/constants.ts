@@ -31,12 +31,7 @@ export const MBTI_TYPES = [
 export const DATING_STYLE_OPTIONS = ['리드형', '맞춤형', '반반'] as const;
 
 /**
- * 직업군 선택지
+ * 직업군·상세 직군 선택지
+ * - 서버 검증과 같은 값을 써야 해서 @somedoc/enums에 두고 여기서는 재노출만 한다
  */
-export const JOB_OPTIONS = [
-  '학생',
-  '직장인',
-  '무직',
-  '전문직',
-  '프리랜서',
-] as const;
+export { JOB_CATEGORIES as JOB_OPTIONS, getJobDetails } from '@somedoc/enums';
