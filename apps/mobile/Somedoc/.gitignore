@@ -78,3 +78,6 @@ google-play-key.json
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Detox E2E 아티팩트 (스크린샷, report.html)
+artifacts/
