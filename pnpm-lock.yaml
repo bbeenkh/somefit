@@ -72,6 +72,9 @@ importers:
       '@somedoc/authmanager':
         specifier: workspace:^
         version: link:../../../packages/authmanager
+      '@somedoc/enums':
+        specifier: workspace:^
+        version: link:../../../packages/enums
       '@somedoc/schemas':
         specifier: workspace:^
         version: link:../../../packages/schemas
@@ -413,6 +416,9 @@ importers:
 
   packages/schemas:
     dependencies:
+      '@somedoc/enums':
+        specifier: workspace:^
+        version: link:../enums
       zod:
         specifier: ^4.4.3
         version: 4.4.3
