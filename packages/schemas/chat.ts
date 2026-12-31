@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidJobPair } from '@somedoc/enums';
 
 /**
  * # chatMessageSchema
@@ -16,23 +17,31 @@ export const chatMessageSchema = z.object({
  * # chatRoleplayProfileSchema
  * ---
  * - 간단설명: 롤플레이 인물 정보 검증 스키마
+ * - 제약사항 및 특이사항:
+ *   - 직업군·상세 직군은 고정 선택지 조합만 받는다. 이 값이 AI 프롬프트에 그대로
+ *     들어가므로 자유 입력이 통과하면 프롬프트 인젝션 통로가 된다
  */
-export const chatRoleplayProfileSchema = z.object({
-  /** 이름 */
-  name: z.string().min(1),
-  /** 성별 */
-  gender: z.string().min(1),
-  /** 만 나이 */
-  age: z.number().int().min(0).max(120),
-  /** MBTI 16유형 */
-  mbti: z.string().min(1),
-  /** 직업군 */
-  job: z.string().min(1),
-  /** 상세 직군 (선택사항) */
-  jobDetail: z.string().min(1).optional(),
-  /** 연애 스타일 */
-  datingStyle: z.string().min(1),
-});
+export const chatRoleplayProfileSchema = z
+  .object({
+    /** 이름 */
+    name: z.string().min(1),
+    /** 성별 */
+    gender: z.string().min(1),
+    /** 만 나이 */
+    age: z.number().int().min(0).max(120),
+    /** MBTI 16유형 */
+    mbti: z.string().min(1),
+    /** 직업군 */
+    job: z.string().min(1),
+    /** 상세 직군 (선택사항) */
+    jobDetail: z.string().min(1).optional(),
+    /** 연애 스타일 */
+    datingStyle: z.string().min(1),
+  })
+  .refine(profile => isValidJobPair(profile.job, profile.jobDetail), {
+    message: '직업군과 상세 직군 조합이 올바르지 않습니다',
+    path: ['jobDetail'],
+  });
 
 /**
  * # chatRoleplayContextSchema
