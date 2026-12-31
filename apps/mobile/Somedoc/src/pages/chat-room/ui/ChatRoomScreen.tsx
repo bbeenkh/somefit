@@ -7,10 +7,10 @@ import {
   type NavigationProp,
   type RouteProp,
 } from '@react-navigation/native';
-import { Typography, Button, colorTokens } from '@/shared/ui';
+import { Typography, Button, Popup, colorTokens } from '@/shared/ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
-import { ChatBubble } from '@/widgets/chat';
+import { ChatBubble, ChatBubbleSkeleton } from '@/widgets/chat';
 import { usePartnerStore } from '@/entities/partner';
 import { useSituationStore } from '@/entities/situation';
 import { useChatSessionStore, MAX_CHAT_TURN } from '@/entities/chat';
@@ -31,8 +31,11 @@ const COMPLETED_STATUS = '대화가 완료되었어요';
 /** 상대 응답을 기다리는 중 안내 문구 */
 const WAITING_STATUS = '답장을 쓰는 중';
 
-/** 응답 실패 안내 문구 */
-const FAILED_MESSAGE = '답장을 받지 못했어요. 다시 보내보세요.';
+/** 응답 실패 다이얼로그 제목 */
+const FAILED_TITLE = '답장을 받지 못했어요';
+
+/** 응답 실패 다이얼로그 본문 */
+const FAILED_MESSAGE = '네트워크 상태를 확인하고 다시 보내주세요.';
 
 /**
  * # ChatRoomScreen
@@ -40,7 +43,8 @@ const FAILED_MESSAGE = '답장을 받지 못했어요. 다시 보내보세요.';
  * - 간단설명: 상대방과 메시지를 주고받는 대화 화면
  * - 제약사항 및 특이사항:
  *   - 전송하면 상대·상황 정보를 담아 서버(/api/chat)에 묻고 AI 응답을 말풍선으로 붙인다
- *   - 응답을 기다리는 동안에는 추가 전송을 막고, 실패하면 안내 문구를 보여준다
+ *   - 응답을 기다리는 동안에는 추가 전송을 막고, 답장 자리에 로딩 말풍선을 띄운다
+ *   - 실패하면 안내 다이얼로그를 띄우고 보냈던 말풍선·턴을 되돌린 뒤 입력창에 원문을 복구한다
  *   - 10턴을 채우면 입력창이 결과 확인 버튼으로 바뀐다
  *   - 빈 메시지는 전송되지 않는다
  *   - 키보드 보정은 react-native-keyboard-controller의 KeyboardAvoidingView를 쓴다.
@@ -55,6 +59,9 @@ function ChatRoomScreenBase() {
   const session = useChatSessionStore(state => state.sessions[sessionId]);
   const myProfile = useProfileStore(state => state.profile);
   const appendMessage = useChatSessionStore(state => state.appendMessage);
+  const cancelLastMessage = useChatSessionStore(
+    state => state.cancelLastMessage,
+  );
   const partner = usePartnerStore(state =>
     state.partners.find(item => item.id === session?.partnerId),
   );
@@ -63,7 +70,7 @@ function ChatRoomScreenBase() {
   );
 
   const [draft, setDraft] = useState('');
-  const [failed, setFailed] = useState(false);
+  const [errorVisible, setErrorVisible] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const { mutateAsync, isPending } = useChatMutation();
 
@@ -89,7 +96,6 @@ function ChatRoomScreenBase() {
     const history = toChatHistory(session.messages);
     appendMessage(sessionId, { text, mine: true });
     setDraft('');
-    setFailed(false);
 
     try {
       const reply = await mutateAsync({
@@ -98,7 +104,10 @@ function ChatRoomScreenBase() {
       });
       appendMessage(sessionId, { text: reply.content, mine: false });
     } catch {
-      setFailed(true);
+      // 낙관적으로 붙였던 내 말풍선과 턴을 되돌리고, 바로 다시 보낼 수 있게 원문을 살린다
+      cancelLastMessage(sessionId);
+      setDraft(text);
+      setErrorVisible(true);
     }
   };
 
@@ -132,6 +141,8 @@ function ChatRoomScreenBase() {
         {(session?.messages ?? []).map(message => (
           <ChatBubble key={message.id} message={message} />
         ))}
+
+        {isPending ? <ChatBubbleSkeleton /> : null}
       </ScrollView>
 
       {completed ? (
@@ -147,11 +158,6 @@ function ChatRoomScreenBase() {
         </View>
       ) : (
         <View className="w-full bg-surface px-gutter py-2.5">
-          {failed ? (
-            <Typography variant="caption" className="w-full pb-2 text-danger">
-              {FAILED_MESSAGE}
-            </Typography>
-          ) : null}
           <View className="w-full flex-row items-center gap-sm">
             <TextInput
               className="h-12 flex-1 rounded-md bg-background px-md text-caption text-text-primary"
@@ -175,6 +181,15 @@ function ChatRoomScreenBase() {
           </View>
         </View>
       )}
+
+      <Popup
+        visible={errorVisible}
+        title={FAILED_TITLE}
+        message={FAILED_MESSAGE}
+        confirmLabel="확인"
+        onConfirm={() => setErrorVisible(false)}
+        onClose={() => setErrorVisible(false)}
+      />
     </KeyboardAvoidingView>
   );
 }

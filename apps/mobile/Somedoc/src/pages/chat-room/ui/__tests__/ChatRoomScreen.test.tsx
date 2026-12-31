@@ -1,7 +1,7 @@
 /**
  * # ChatRoomScreen 테스트
  * ---
- * - 간단설명: 세션 연결, 전송 동작(서버 응답), 턴 표시, 10턴 종료 전환 검증
+ * - 간단설명: 세션 연결, 전송 동작(서버 응답), 턴 표시, 10턴 종료 전환, 전송 실패 취소 검증
  * - 제약사항 및 특이사항:
  *   - /api/chat 호출은 global.fetch를 목으로 대체한다
  */
@@ -27,8 +27,12 @@ const PARTNER: IProfileFields = {
 
 /** 재시도 없이 즉시 실패하는 테스트용 QueryClient로 감싸 렌더한다 */
 function renderScreen() {
+  // gcTime 기본값(5분)은 테스트가 끝나도 타이머가 남아 jest가 종료되지 않는다
   const queryClient = new QueryClient({
-    defaultOptions: { mutations: { retry: false } },
+    defaultOptions: {
+      mutations: { retry: false, gcTime: 0 },
+      queries: { gcTime: 0 },
+    },
   });
 
   return render(
@@ -50,6 +54,25 @@ function mockReply(content: string) {
         }),
     }),
   ) as unknown as typeof fetch;
+}
+
+/** /api/chat 실패(네트워크 끊김)를 흉내낸다 */
+function mockFailure() {
+  global.fetch = jest.fn(() =>
+    Promise.reject(new Error('network error')),
+  ) as unknown as typeof fetch;
+}
+
+/** 입력창에 문구를 넣고 전송을 누른다 */
+async function sendMessage(
+  screen: Awaited<ReturnType<typeof render>>,
+  text: string,
+): Promise<void> {
+  await fireEvent.changeText(
+    screen.getByPlaceholderText('메시지를 입력하세요'),
+    text,
+  );
+  await fireEvent.press(screen.getByText('전송'));
 }
 
 /** 상대방 + 상황 + 세션을 만들고 라우트 파라미터를 맞춘다 */
@@ -154,27 +177,106 @@ describe('ChatRoomScreen', () => {
     });
   });
 
-  it('응답을 받지 못하면 안내 문구를 보여준다', async () => {
-    const sessionId = setupSession();
-    global.fetch = jest.fn(() =>
-      Promise.reject(new Error('network error')),
-    ) as unknown as typeof fetch;
+  describe('FB-38 AC-1 응답 대기', () => {
+    it('전송 후 응답을 기다리는 동안 로딩 말풍선을 보여준다', async () => {
+      setupSession();
+      // 응답이 도착하기 전 상태를 잡으려면 fetch를 테스트가 쥐고 있어야 한다
+      let settle: () => void = () => {};
+      global.fetch = jest.fn(
+        () =>
+          new Promise(resolve => {
+            settle = () =>
+              resolve({
+                status: 200,
+                json: () =>
+                  Promise.resolve({
+                    success: true,
+                    data: { message: { role: 'model', content: '응답' } },
+                  }),
+              });
+          }),
+      ) as unknown as typeof fetch;
 
-    const { getByText, getByPlaceholderText, findByText } =
-      await renderScreen();
+      const screen = await renderScreen();
+      // 입력은 반영돼야 하지만, 응답 대기 상태를 잡으려면 전송은 await 하지 않는다
+      await fireEvent.changeText(
+        screen.getByPlaceholderText('메시지를 입력하세요'),
+        '안녕!',
+      );
+      fireEvent.press(screen.getByText('전송'));
 
-    await fireEvent.changeText(
-      getByPlaceholderText('메시지를 입력하세요'),
-      '안녕!',
-    );
-    await fireEvent.press(getByText('전송'));
+      await waitFor(() => {
+        expect(screen.getByTestId('chat-loading')).toBeTruthy();
+      });
 
-    expect(
-      await findByText('답장을 받지 못했어요. 다시 보내보세요.'),
-    ).toBeTruthy();
-    expect(
-      useChatSessionStore.getState().findById(sessionId)?.messages,
-    ).toHaveLength(1);
+      settle();
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('chat-loading')).toBeNull();
+      });
+    });
+  });
+
+  describe('FB-38 AC-2 응답 도착', () => {
+    it('응답이 오면 로딩 말풍선이 사라진다', async () => {
+      setupSession();
+
+      const screen = await renderScreen();
+      await sendMessage(screen, '안녕!');
+
+      await waitFor(() => {
+        expect(screen.getByText('오늘 카페 분위기 좋다')).toBeTruthy();
+      });
+      expect(screen.queryByTestId('chat-loading')).toBeNull();
+    });
+  });
+
+  describe('FB-39 AC-1 전송 실패', () => {
+    it('응답을 받지 못하면 안내 다이얼로그를 보여준다', async () => {
+      setupSession();
+      mockFailure();
+
+      const screen = await renderScreen();
+      await sendMessage(screen, '안녕!');
+
+      expect(await screen.findByText('답장을 받지 못했어요')).toBeTruthy();
+      expect(
+        screen.getByText('네트워크 상태를 확인하고 다시 보내주세요.'),
+      ).toBeTruthy();
+    });
+  });
+
+  describe('FB-39 AC-2 채팅 취소', () => {
+    it('응답을 받지 못하면 내 말풍선과 턴이 되돌아간다', async () => {
+      const sessionId = setupSession();
+      mockFailure();
+
+      const screen = await renderScreen();
+      await sendMessage(screen, '안녕!');
+
+      await waitFor(() => {
+        expect(
+          useChatSessionStore.getState().findById(sessionId)?.messages,
+        ).toHaveLength(0);
+      });
+      expect(useChatSessionStore.getState().findById(sessionId)?.turn).toBe(0);
+    });
+  });
+
+  describe('FB-39 AC-3 입력 복구', () => {
+    it('응답을 받지 못하면 보냈던 문구가 입력창에 돌아온다', async () => {
+      setupSession();
+      mockFailure();
+
+      const screen = await renderScreen();
+      await sendMessage(screen, '안녕!');
+
+      await waitFor(() => {
+        expect(
+          screen.getByPlaceholderText('메시지를 입력하세요').props.value,
+        ).toBe('안녕!');
+      });
+    });
   });
 
   it('전송할 때마다 턴 수가 올라간다', async () => {
