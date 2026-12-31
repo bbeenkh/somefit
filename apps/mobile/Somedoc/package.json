@@ -10,10 +10,11 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
-    "test:e2e": "detox test --configuration android.emu.debug",
-    "test:e2e:ios": "detox test --configuration ios.sim.debug",
+    "test:e2e": "detox test --configuration android.emu.debug; pnpm e2e:report",
+    "test:e2e:ios": "detox test --configuration ios.sim.debug; pnpm e2e:report",
     "build:e2e": "detox build --configuration android.emu.debug",
-    "build:e2e:ios": "detox build --configuration ios.sim.debug"
+    "build:e2e:ios": "detox build --configuration ios.sim.debug",
+    "e2e:report": "node e2e/support/buildReport.mjs"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "^5",
