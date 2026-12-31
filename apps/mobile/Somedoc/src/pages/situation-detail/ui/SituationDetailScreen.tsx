@@ -70,9 +70,7 @@ function SituationDetailScreenBase() {
               })
             }
           >
-            <Typography variant="body" className="text-primary">
-              상황 수정
-            </Typography>
+            <Typography variant="body">상황 수정</Typography>
           </Button>
 
           <Button

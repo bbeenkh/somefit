@@ -92,9 +92,7 @@ function ChatContextScreenBase() {
             navigation.navigate('ChatSituationForm', { partnerId })
           }
         >
-          <Typography variant="body" className="text-on-primary">
-            새 상황 만들기
-          </Typography>
+          <Typography variant="body">새 상황 만들기</Typography>
         </Button>
       </View>
     </View>

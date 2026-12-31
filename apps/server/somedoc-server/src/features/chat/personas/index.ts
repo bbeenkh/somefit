@@ -27,7 +27,11 @@ export const PERSONAS: Record<string, string> = {
  * @param profile 롤플레이 인물 정보
  */
 function describeProfile(profile: IChatRoleplayProfile): string {
-  return `${profile.name} (${profile.gender}, ${profile.age}세, MBTI ${profile.mbti}, 직업 ${profile.job}, 연애 스타일 ${profile.datingStyle})`;
+  const job = profile.jobDetail
+    ? `${profile.job}·${profile.jobDetail}`
+    : profile.job;
+
+  return `${profile.name} (${profile.gender}, ${profile.age}세, MBTI ${profile.mbti}, 직업 ${job}, 연애 스타일 ${profile.datingStyle})`;
 }
 
 /**

@@ -68,9 +68,7 @@ function SituationListScreenBase() {
               className="w-full items-center justify-center"
               onPress={goAdd}
             >
-              <Typography variant="body" className="text-on-primary">
-                상황 등록하기
-              </Typography>
+              <Typography variant="body">상황 등록하기</Typography>
             </Button>
           </View>
         ) : (

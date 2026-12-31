@@ -29,12 +29,24 @@ const sizeStyles: Record<ButtonSize, string> = {
   lg: 'px-lg py-md h-[56px]',
 };
 
+/** 배경 밝기에 따른 기본 글자색 (어두운 배경=흰색, 밝은 배경=검은색) */
+const variantTextStyles: Record<ButtonVariant, string> = {
+  primary: 'text-white',
+  secondary: 'text-black',
+  ghost: 'text-black',
+  dark: 'text-white',
+  link: 'text-black',
+};
+
 /**
  * # Button
  * ---
  * - 간단설명: 디자인시스템 버튼 컴포넌트
  * - variant로 스타일 변형, size로 크기 조절
- * - 제약사항: children에 텍스트를 직접 넣지 말고 Typography 등을 사용할 것
+ * - 글자색은 배경 밝기에 따라 자동 적용된다 (어두운 배경=흰색, 밝은 배경=검은색)
+ * - 제약사항:
+ *   - children에 텍스트를 직접 넣지 말고 Typography 등을 사용할 것
+ *   - children에 직접 `text-*` 색상 클래스를 주면 그 값이 우선한다 (삭제 버튼의 text-danger 등)
  * ---
  * @param variant 버튼 스타일 변형 (primary, secondary, ghost, dark, link)
  * @param size 버튼 크기 (sm, md, lg)
@@ -42,7 +54,7 @@ const sizeStyles: Record<ButtonSize, string> = {
  * ---
  * @example
  * <Button variant="primary" size="lg" onPress={handleSubmit}>
- *   <Typography variant="label-md" className="text-on-primary">확인</Typography>
+ *   <Typography variant="label-md">확인</Typography>
  * </Button>
  */
 export function Button({
@@ -53,6 +65,8 @@ export function Button({
   disabled,
   ...props
 }: IButtonProps) {
+  const textClassName = disabled ? 'text-black' : variantTextStyles[variant];
+
   return (
     <Pressable
       className={twMerge(
@@ -65,7 +79,13 @@ export function Button({
       disabled={disabled}
       {...props}
     >
-      {children}
+      {React.Children.map(children, child =>
+        React.isValidElement<{ className?: string }>(child)
+          ? React.cloneElement(child, {
+              className: twMerge(textClassName, child.props.className),
+            })
+          : child,
+      )}
     </Pressable>
   );
 }

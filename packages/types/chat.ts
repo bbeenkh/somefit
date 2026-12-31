@@ -59,6 +59,8 @@ export interface IChatRoleplayProfile {
   mbti: string;
   /** 직업군 */
   job: string;
+  /** 상세 직군 (선택사항) */
+  jobDetail?: string;
   /** 연애 스타일 */
   datingStyle: string;
 }
