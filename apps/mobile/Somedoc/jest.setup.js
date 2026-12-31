@@ -115,7 +115,16 @@ jest.mock('react-native-bootsplash', () => ({
   getVisibilityStatus: jest.fn(() => Promise.resolve('hidden')),
 }));
 
-jest.mock('react-native-gesture-handler', () => ({}));
+// 제스처 루트 뷰는 네이티브에 의존하므로 자식을 그대로 통과시키는 View로 대체한다
+const mockGestureHandlerRootView = ({children, ...rest}) => {
+  const React = require('react');
+  const {View} = require('react-native');
+  return React.createElement(View, rest, children);
+};
+
+jest.mock('react-native-gesture-handler', () => ({
+  GestureHandlerRootView: mockGestureHandlerRootView,
+}));
 
 // 키보드 보정은 네이티브 인셋에 의존하므로 테스트에서는 평범한 View로 대체한다.
 // (mock 프리픽스 + 모듈 스코프여야 nativewind의 babel 변환이 mock 팩토리 밖에 남는다)

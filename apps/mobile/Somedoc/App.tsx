@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Platform, StatusBar, useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { NavigationContainer } from '@react-navigation/native';
@@ -39,6 +40,9 @@ Sentry.init({
  *   - KeyboardProvider가 최상단에 있어야 하위 화면에서 키보드 인셋을 쓸 수 있다.
  *     targetSdk 36은 edge-to-edge가 강제라 매니페스트 adjustResize가 무효이고,
  *     RN 기본 KeyboardAvoidingView도 Android에서 동작하지 않는다
+ *   - GestureHandlerRootView가 가장 바깥에 있어야 한다. 제스처를 쓰는 하위 컴포넌트
+ *     (바텀시트 등)가 없으면 "GestureDetector must be used as a descendant of
+ *     GestureHandlerRootView" 에러로 터진다
  */
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -50,19 +54,23 @@ function App() {
   }, []);
 
   return (
-    <KeyboardProvider>
-      <SafeAreaProvider>
-        <QueryProvider>
-          <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-          <NavigationContainer
-            ref={navigationRef}
-            onReady={() => BootSplash.hide({ fade: true })}
-          >
-            <RootNavigator />
-          </NavigationContainer>
-        </QueryProvider>
-      </SafeAreaProvider>
-    </KeyboardProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <KeyboardProvider>
+        <SafeAreaProvider>
+          <QueryProvider>
+            <StatusBar
+              barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+            />
+            <NavigationContainer
+              ref={navigationRef}
+              onReady={() => BootSplash.hide({ fade: true })}
+            >
+              <RootNavigator />
+            </NavigationContainer>
+          </QueryProvider>
+        </SafeAreaProvider>
+      </KeyboardProvider>
+    </GestureHandlerRootView>
   );
 }
 
