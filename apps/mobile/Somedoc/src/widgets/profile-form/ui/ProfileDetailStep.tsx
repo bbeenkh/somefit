@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
+import { NAME_MAX_LENGTH } from '@somedoc/schemas';
 import { Typography, Input } from '@/shared/ui';
 import {
   DATING_STYLE_OPTIONS,
@@ -10,9 +11,6 @@ import { ChoiceGrid } from '@/shared/ui/ChoiceGrid';
 import { DateField } from '@/shared/ui/DateField';
 import type { IProfileFields, ProfileDraft } from '@/shared/types';
 import { FormScaffold } from './FormScaffold';
-
-/** 이름 입력 최대 길이 */
-const NAME_MAX_LENGTH = 10;
 
 /** 상세 직군을 고르지 않음을 뜻하는 선택지. 저장값으로는 나가지 않고 undefined로 바뀐다 */
 const JOB_DETAIL_NONE = '선택 안 함';
