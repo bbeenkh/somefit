@@ -1,18 +1,4 @@
 export {
-  signupSchema,
-  loginSchema,
-  refreshSchema,
-  type SignupRequest,
-  type LoginRequest,
-  type RefreshRequest,
-} from './auth';
-export {
-  createPortfolioSchema,
-  updatePortfolioSchema,
-  type CreatePortfolioRequest,
-  type UpdatePortfolioRequest,
-} from './portfolio';
-export {
   chatMessageSchema,
   chatRequestSchema,
   chatRoleplayProfileSchema,
