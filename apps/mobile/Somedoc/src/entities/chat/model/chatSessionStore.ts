@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { MAX_CHAT_TURN } from '@somedoc/schemas';
+import { GRADE_MIN_SCORE, clampChatScore } from '@somedoc/enums';
 import { STORAGE_KEYS, createId, encryptedStateStorage } from '@/shared/lib';
 import type {
   IChatMessageItem,
@@ -32,6 +33,27 @@ function formatMessageTime(date: Date): string {
 }
 
 /**
+ * # getSessionScore
+ * ---
+ * - 간단설명: 세션의 누적 점수를 돌려준다
+ * - 제약사항 및 특이사항:
+ *   - 점수가 들어오기 전에 저장된 세션에는 score·startScore가 없다. 읽는 쪽마다
+ *     폴백을 흩뿌리지 않도록 여기 한 곳에서 처리한다
+ *   - 옛 세션은 시작값을 알 수 없으므로 중간 등급 점수로 본다. 없던 기록을 최하
+ *     등급으로 단정하지 않는다
+ * ---
+ * @param session 대화 세션 (없으면 중간 등급 점수)
+ * ---
+ * @example
+ * getSessionScore(session) // 52
+ */
+export function getSessionScore(session?: IChatSession): number {
+  return clampChatScore(
+    session?.score ?? session?.startScore ?? GRADE_MIN_SCORE.neutral,
+  );
+}
+
+/**
  * 대화 세션 상태 인터페이스
  */
 interface IChatSessionState {
@@ -39,12 +61,20 @@ interface IChatSessionState {
   sessions: Record<string, IChatSession>;
   /** 가장 마지막에 만든 세션 id (홈의 최근 결과용) */
   lastSessionId: string | null;
-  /** 상대·상황 조합으로 새 세션을 만들고 id를 돌려준다 */
-  createSession: (partnerId: string, situationId: string) => string;
+  /**
+   * 상대·상황 조합으로 새 세션을 만들고 id를 돌려준다
+   * - startScore를 주지 않으면 중간 등급 점수에서 시작한다
+   */
+  createSession: (
+    partnerId: string,
+    situationId: string,
+    startScore?: number,
+  ) => string;
   /** 메시지를 세션에 덧붙인다 (완료된 세션에는 추가되지 않는다) */
   appendMessage: (
     sessionId: string,
-    message: Pick<IChatMessageItem, 'text' | 'mine'>,
+    message: Pick<IChatMessageItem, 'text' | 'mine'> &
+      Partial<Pick<IChatMessageItem, 'score'>>,
   ) => void;
   /** 마지막 메시지를 되돌린다 (전송 실패 취소용) */
   cancelLastMessage: (sessionId: string) => void;
@@ -64,11 +94,12 @@ interface IChatSessionState {
  *   - 내 메시지를 보낼 때만 턴이 오르고, 10턴에 도달하면 자동으로 종료 상태가 된다
  *   - 종료된 세션에는 메시지를 더 추가할 수 없다
  *   - 전송이 실패하면 cancelLastMessage로 마지막 메시지와 턴을 되돌린다
- *   - 캐릭터 반응·채점은 이 스토어의 책임이 아니다 (별도 티켓)
+ *   - 점수는 상대 응답에 실려 오는 증감분을 더해 누적한다. 등급 판정은 결과 화면이 한다
  *   - 암호화 저장소(iOS Keychain / Android EncryptedSharedPreferences)에 영속화된다
  * ---
  * @example
- * const sessionId = useChatSessionStore.getState().createSession(partnerId, situationId);
+ * const start = RELATIONSHIP_START_SCORE[situation.relationship];
+ * const sessionId = useChatSessionStore.getState().createSession(partnerId, situationId, start);
  */
 export const useChatSessionStore = create<IChatSessionState>()(
   persist(
@@ -76,8 +107,9 @@ export const useChatSessionStore = create<IChatSessionState>()(
       sessions: {},
       lastSessionId: null,
 
-      createSession: (partnerId, situationId) => {
+      createSession: (partnerId, situationId, startScore) => {
         const id = createId();
+        const start = clampChatScore(startScore ?? GRADE_MIN_SCORE.neutral);
 
         set(state => ({
           sessions: {
@@ -89,6 +121,8 @@ export const useChatSessionStore = create<IChatSessionState>()(
               messages: [],
               turn: 0,
               completed: false,
+              startScore: start,
+              score: start,
             },
           },
           lastSessionId: id,
@@ -104,6 +138,7 @@ export const useChatSessionStore = create<IChatSessionState>()(
         if (message.mine && session.turn >= MAX_CHAT_TURN) return;
 
         const turn = message.mine ? session.turn + 1 : session.turn;
+        const delta = message.score ?? 0;
 
         set(state => ({
           sessions: {
@@ -120,6 +155,7 @@ export const useChatSessionStore = create<IChatSessionState>()(
               ],
               turn,
               completed: turn >= MAX_CHAT_TURN,
+              score: clampChatScore(getSessionScore(session) + delta),
             },
           },
         }));
@@ -143,6 +179,9 @@ export const useChatSessionStore = create<IChatSessionState>()(
               messages: session.messages.slice(0, -1),
               turn,
               completed: turn >= MAX_CHAT_TURN,
+              score: clampChatScore(
+                getSessionScore(session) - (last.score ?? 0),
+              ),
             },
           },
         }));
@@ -160,6 +199,7 @@ export const useChatSessionStore = create<IChatSessionState>()(
               messages: [],
               turn: 0,
               completed: false,
+              score: session.startScore ?? getSessionScore(session),
             },
           },
         }));

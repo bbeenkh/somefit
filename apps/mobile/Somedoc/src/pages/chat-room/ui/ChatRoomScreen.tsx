@@ -99,11 +99,11 @@ function ChatRoomScreenBase() {
     setDraft('');
 
     try {
-      const reply = await mutateAsync({
+      const { message, score } = await mutateAsync({
         messages: [...history, { role: 'user', content: text }],
         context: buildRoleplayContext(partner, situation, myProfile),
       });
-      appendMessage(sessionId, { text: reply.content, mine: false });
+      appendMessage(sessionId, { text: message.content, mine: false, score });
     } catch {
       // 낙관적으로 붙였던 내 말풍선과 턴을 되돌리고, 바로 다시 보낼 수 있게 원문을 살린다
       cancelLastMessage(sessionId);
