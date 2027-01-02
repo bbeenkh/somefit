@@ -1,8 +1,8 @@
 import { Body, Controller, Inject, Post } from '@nestjs/common';
 import { ChatService } from './chat.service';
-import { chatRequestSchema } from '@somedoc/schemas';
+import { chatRequestSchema, chatResultRequestSchema } from '@somedoc/schemas';
 import type { ApiResponse } from '../../common/types/api-response';
-import type { IChatResponse } from '@somedoc/types';
+import type { IChatResponse, IChatResultResponse } from '@somedoc/types';
 
 /**
  * # ChatController
@@ -30,6 +30,32 @@ export class ChatController {
     return {
       success: true,
       data: response,
+    };
+  }
+
+  /**
+   * # POST /api/chat/result
+   * ---
+   * - 간단설명: 대화 전체 로그로 결과 리포트(좋은점·아쉬운점)를 생성해 반환
+   * - 제약사항 및 특이사항:
+   *   - 대화가 끝난 뒤 1회만 부르는 호출이다. 전체 로그를 태우므로 턴 호출보다 비싸다
+   * ---
+   * @param body 결과 요청 바디 (messages, context, grade)
+   */
+  @Post('result')
+  async result(
+    @Body() body: unknown,
+  ): Promise<ApiResponse<IChatResultResponse>> {
+    const { messages, context, grade } = chatResultRequestSchema.parse(body);
+    const report = await this.chatService.generateResult(
+      messages,
+      context,
+      grade,
+    );
+
+    return {
+      success: true,
+      data: report,
     };
   }
 }

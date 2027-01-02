@@ -23,10 +23,12 @@ export const PERSONAS: Record<string, string> = {
  * # describeProfile
  * ---
  * - 간단설명: 인물 정보를 프롬프트 한 줄로 풀어쓴다
+ * - 제약사항 및 특이사항:
+ *   - 롤플레이 프롬프트와 결과 리포트 프롬프트가 같은 표현을 써야 해서 노출한다
  * ---
  * @param profile 롤플레이 인물 정보
  */
-function describeProfile(profile: IChatRoleplayProfile): string {
+export function describeProfile(profile: IChatRoleplayProfile): string {
   const job = profile.jobDetail
     ? `${profile.job}·${profile.jobDetail}`
     : profile.job;

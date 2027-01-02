@@ -5,13 +5,21 @@ import {
   type ObjectSchema,
 } from '@google/generative-ai';
 import { CHAT_TURN_SCORE_LIMIT } from '@somedoc/schemas';
+import type { ChatGrade } from '@somedoc/enums';
 import type {
   IChatMessage,
   IChatResponse,
+  IChatResultResponse,
   IChatRoleplayContext,
 } from '@somedoc/types';
 import { HttpError } from '../../common/errors/http-error';
 import { PERSONAS, buildRoleplayPrompt } from './personas';
+import {
+  FALLBACK_GOOD_POINT,
+  MAX_GOOD_POINTS,
+  buildResultPrompt,
+  formatChatLog,
+} from './personas/resultPrompt';
 
 /**
  * # TURN_RESPONSE_SCHEMA
@@ -29,6 +37,67 @@ const TURN_RESPONSE_SCHEMA = {
   },
   required: ['reply', 'score'],
 } satisfies ObjectSchema;
+
+/**
+ * # RESULT_RESPONSE_SCHEMA
+ * ---
+ * - 간단설명: 결과 리포트 본문을 JSON으로 강제하는 스키마
+ */
+const RESULT_RESPONSE_SCHEMA = {
+  type: SchemaType.OBJECT,
+  properties: {
+    goodPoints: {
+      type: SchemaType.ARRAY,
+      description: '좋은 점 (사용자의 실제 발화 인용 포함)',
+      items: { type: SchemaType.STRING },
+    },
+    improvement: { type: SchemaType.STRING, description: '아쉬운 점 1개' },
+  },
+  required: ['goodPoints', 'improvement'],
+} satisfies ObjectSchema;
+
+/**
+ * # normalizeResult
+ * ---
+ * - 간단설명: 모델이 돌려준 리포트를 화면에 내보낼 수 있는 형태로 고친다
+ * - 제약사항 및 특이사항:
+ *   - 좋은점이 비면 폴백 문구를 넣는다. 좋은점 없는 리포트는 만들지 않는다
+ *   - 최하 등급이면 좋은점을 1개로 줄인다. 여러 개 늘어놓으면 위로처럼 읽힌다
+ *   - 개수는 프롬프트로도 요구하지만 모델이 지킨다는 보장이 없어 여기서 한 번 더 자른다
+ *   - 아쉬운 점이 비면 빈 문자열로 둔다. 없는 아쉬운 점을 지어내지 않고, 화면이
+ *     카드를 숨긴다
+ * ---
+ * @param raw 모델 응답 원문
+ * @param grade 판정된 등급
+ */
+function normalizeResult(raw: string, grade: ChatGrade): IChatResultResponse {
+  let parsed: unknown;
+
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    parsed = null;
+  }
+
+  const { goodPoints, improvement } = (parsed ?? {}) as {
+    goodPoints?: unknown;
+    improvement?: unknown;
+  };
+
+  const cleaned = (Array.isArray(goodPoints) ? goodPoints : [])
+    .filter((point): point is string => typeof point === 'string')
+    .map(point => point.trim())
+    .filter(point => point !== '')
+    .slice(0, grade === 'bad' ? 1 : MAX_GOOD_POINTS);
+
+  return {
+    goodPoints: cleaned.length > 0 ? cleaned : [FALLBACK_GOOD_POINT],
+    improvement:
+      typeof improvement === 'string' && improvement.trim() !== ''
+        ? improvement.trim()
+        : '',
+  };
+}
 
 /**
  * # clampTurnScore
@@ -170,6 +239,62 @@ export class ChatService {
         message: { role: 'model', content: reply },
         score,
       };
+    } catch (error) {
+      throw new HttpError(
+        502,
+        `Gemini API 호출 실패: ${error instanceof Error ? error.message : '알 수 없는 오류'}`,
+      );
+    }
+  }
+
+  /**
+   * # generateResult
+   * ---
+   * - 간단설명: 대화 전체 로그로 결과 리포트(좋은점·아쉬운점)를 생성한다
+   * - 제약사항 및 특이사항:
+   *   - 대화가 끝난 뒤 1회만 부르는 호출이다. 전체 로그를 태우므로 턴 호출보다 비싸다
+   *   - 등급은 어조와 좋은점 개수만 가른다. 판정 자체는 이 메서드의 책임이 아니다
+   * ---
+   * @param messages 대화 전체 로그
+   * @param context 상대·상황 설정
+   * @param grade 누적 점수로 판정된 등급
+   * ---
+   * @example
+   * const report = await chatService.generateResult(messages, context, 'good')
+   */
+  async generateResult(
+    messages: IChatMessage[],
+    context: IChatRoleplayContext,
+    grade: ChatGrade,
+  ): Promise<IChatResultResponse> {
+    const model = this.client.getGenerativeModel({
+      model: process.env.GEMINI_MODEL ?? 'gemini-flash-lite-latest',
+    });
+
+    try {
+      const result = await model.generateContent({
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: buildResultPrompt(context, grade) }],
+          },
+          { role: 'model', parts: [{ text: '네, 알겠습니다.' }] },
+          {
+            role: 'user',
+            parts: [
+              {
+                text: `대화 기록:\n${formatChatLog(messages, context.partner.name)}`,
+              },
+            ],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: RESULT_RESPONSE_SCHEMA,
+        },
+      });
+
+      return normalizeResult(result.response.text(), grade);
     } catch (error) {
       throw new HttpError(
         502,
