@@ -1,11 +1,15 @@
 export {
   chatMessageSchema,
   chatRequestSchema,
+  chatResultRequestSchema,
   chatRoleplayProfileSchema,
   chatRoleplayContextSchema,
   NAME_MAX_LENGTH,
   CHAT_CONTENT_MAX_LENGTH,
+  CHAT_TURN_SCORE_LIMIT,
   MAX_CHAT_TURN,
   MAX_CHAT_MESSAGES,
+  MIN_RESULT_MESSAGES,
   type ChatRequestSchema,
+  type ChatResultRequestSchema,
 } from './chat';

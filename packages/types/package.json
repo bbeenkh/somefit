@@ -17,5 +17,8 @@
   },
   "exports": {
     ".": "./index.ts"
+  },
+  "dependencies": {
+    "@somedoc/enums": "workspace:^"
   }
 }

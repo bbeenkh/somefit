@@ -195,3 +195,117 @@ export const PLACE_OPTIONS = ['카페', '식당', '메신저', '없음'] as cons
 
 /** 대화 장소 */
 export type Place = (typeof PLACE_OPTIONS)[number];
+
+/**
+ * # CHAT_GRADES
+ * ---
+ * - 간단설명: 대화 결과 등급 내부 키 4종
+ * - 제약사항 및 특이사항:
+ *   - 이 키는 코드와 API 페이로드에만 존재한다. 화면·로그·공유 어디에도 노출하면 안 되고,
+ *     사용자에게 보일 문구는 클라이언트가 따로 매핑한다
+ *   - 좋은 등급부터 나쁜 등급 순이다. 순서를 바꾸면 등급 비교 로직이 뒤집힌다
+ * ---
+ * @example
+ * CHAT_GRADES.includes('perfect') // true
+ */
+export const CHAT_GRADES = ['perfect', 'good', 'neutral', 'bad'] as const;
+
+/** 대화 결과 등급 */
+export type ChatGrade = (typeof CHAT_GRADES)[number];
+
+/**
+ * # CHAT_SCORE_MIN
+ * ---
+ * - 간단설명: 누적 호감도 점수 하한
+ */
+export const CHAT_SCORE_MIN = 0;
+
+/**
+ * # CHAT_SCORE_MAX
+ * ---
+ * - 간단설명: 누적 호감도 점수 상한
+ */
+export const CHAT_SCORE_MAX = 100;
+
+/**
+ * # GRADE_MIN_SCORE
+ * ---
+ * - 간단설명: 등급별 최소 점수 (해당 점수 이상이면 그 등급)
+ * - 제약사항 및 특이사항:
+ *   - 초안 값이다. 실데이터로 분포를 본 뒤 조정해야 한다. 목표 분포는
+ *     perfect 10% / good 35% / neutral 40% / bad 15%
+ *   - bad는 하한이 없어야 하므로 CHAT_SCORE_MIN과 같은 값을 둔다
+ * ---
+ * @example
+ * GRADE_MIN_SCORE.good // 65
+ */
+export const GRADE_MIN_SCORE = {
+  perfect: 85,
+  good: 65,
+  neutral: 40,
+  bad: CHAT_SCORE_MIN,
+} as const satisfies Record<ChatGrade, number>;
+
+/**
+ * # RELATIONSHIP_START_SCORE
+ * ---
+ * - 간단설명: 관계 단계별 누적 점수 시작값
+ * - 제약사항 및 특이사항:
+ *   - 권태기는 선택지 자체를 없앨 예정이라 값에 의미를 두지 않았다. 선택지를 지울 때
+ *     이 항목도 같이 지운다
+ *   - 첫 소개팅(20)에서 시작하면 남은 턴으로 perfect(85)에 닿기 어렵다. 목표 분포와
+ *     어긋나므로 실데이터로 시작값과 구간을 같이 조정해야 한다
+ * ---
+ * @example
+ * RELATIONSHIP_START_SCORE['썸 2주차'] // 45
+ */
+export const RELATIONSHIP_START_SCORE = {
+  '첫 소개팅': 20,
+  '썸 2주차': 45,
+  '연애 3개월': 65,
+  권태기: 45,
+} as const satisfies Record<Relationship, number>;
+
+/**
+ * # clampChatScore
+ * ---
+ * - 간단설명: 누적 점수를 유효 범위(0~100)로 자른다
+ * - 제약사항 및 특이사항:
+ *   - 점수는 모델이 임의로 매긴 값을 더해 만들기 때문에 범위를 벗어날 수 있다
+ *   - 숫자가 아니거나 무한대면 하한으로 떨어뜨리지 않고 중간값을 돌려준다.
+ *     계산이 깨졌다는 이유로 사용자에게 최하 등급을 씌우면 안 된다
+ * ---
+ * @param score 자를 점수
+ * ---
+ * @example
+ * clampChatScore(120) // 100
+ */
+export function clampChatScore(score: number): number {
+  if (!Number.isFinite(score)) return GRADE_MIN_SCORE.neutral;
+
+  return Math.min(CHAT_SCORE_MAX, Math.max(CHAT_SCORE_MIN, score));
+}
+
+/**
+ * # toChatGrade
+ * ---
+ * - 간단설명: 누적 점수를 등급으로 바꾼다
+ * - 제약사항 및 특이사항:
+ *   - 범위를 벗어난 값은 clampChatScore로 자른 뒤 판정한다
+ *   - 같은 점수는 항상 같은 등급이 된다 (결정론적)
+ * ---
+ * @param score 누적 호감도 점수
+ * ---
+ * @example
+ * toChatGrade(85) // 'perfect'
+ * toChatGrade(39) // 'bad'
+ */
+export function toChatGrade(score: number): ChatGrade {
+  const clamped = clampChatScore(score);
+
+  if (clamped >= GRADE_MIN_SCORE.perfect) return 'perfect';
+  if (clamped >= GRADE_MIN_SCORE.good) return 'good';
+  if (clamped >= GRADE_MIN_SCORE.neutral) return 'neutral';
+
+  return 'bad';
+}

@@ -1,3 +1,5 @@
+import type { ChatGrade } from '@somedoc/enums';
+
 /**
  * # IChatMessage
  * ---
@@ -40,6 +42,42 @@ export interface IChatRequest {
 export interface IChatResponse {
   /** AI 응답 메시지 */
   message: IChatMessage;
+}
+
+/**
+ * # IChatResultRequest
+ * ---
+ * - 간단설명: 대화 결과 리포트 생성 API 요청 바디
+ * - 제약사항 및 특이사항:
+ *   - context는 필수다. 상대 이름을 프롬프트에 넣지 않으면 모델이 이름을 지어내서
+ *     화면 헤더의 이름과 본문의 이름이 어긋난다
+ *   - grade는 문장 톤을 가르는 용도다 (bad면 좋은점·아쉬운점 1개씩)
+ * ---
+ * @example
+ * const req: IChatResultRequest = { messages, context, grade: 'good' }
+ */
+export interface IChatResultRequest {
+  /** 평가할 대화 전체 로그 */
+  messages: IChatMessage[];
+  /** 상대·상황 설정 */
+  context: IChatRoleplayContext;
+  /** 누적 점수로 판정된 등급 */
+  grade: ChatGrade;
+}
+
+/**
+ * # IChatResultResponse
+ * ---
+ * - 간단설명: 대화 결과 리포트 본문
+ * - 제약사항 및 특이사항:
+ *   - goodPoints는 최소 1개를 보장한다. 좋은점이 하나도 없는 리포트는 만들지 않는다
+ *   - 문장의 주어는 상대다 ('조금 서운해 보여요'), 사용자 평가가 아니다
+ */
+export interface IChatResultResponse {
+  /** 좋은 점 (1~3개, 사용자의 실제 발화 인용 포함) */
+  goodPoints: string[];
+  /** 아쉬운 점 1개 */
+  improvement: string;
 }
 
 /**
