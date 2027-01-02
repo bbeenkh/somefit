@@ -20,10 +20,10 @@ describe('ChatController', () => {
   });
 
   describe('POST /api/chat', () => {
-    it('유효한 요청에 대해 AI 응답을 반환한다', async () => {
+    it('유효한 요청에 대해 AI 응답과 턴 점수를 반환한다', async () => {
       mockChatService.chat.mockResolvedValue({
-        role: 'model',
-        content: '안녕하세요!',
+        message: { role: 'model', content: '안녕하세요!' },
+        score: 2,
       });
 
       const result = await controller.chat({
@@ -35,6 +35,7 @@ describe('ChatController', () => {
         success: true,
         data: {
           message: { role: 'model', content: '안녕하세요!' },
+          score: 2,
         },
       });
       expect(mockChatService.chat).toHaveBeenCalledWith(
