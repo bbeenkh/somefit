@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   isValidJobPair,
+  CHAT_GRADES,
   GENDER_OPTIONS,
   MBTI_TYPES,
   DATING_STYLE_OPTIONS,
@@ -130,3 +131,48 @@ export const chatRequestSchema = z
   });
 
 export type ChatRequestSchema = z.infer<typeof chatRequestSchema>;
+
+/**
+ * # CHAT_TURN_SCORE_LIMIT
+ * ---
+ * - 간단설명: 턴 1건의 점수 증감분 절대값 상한
+ * - 제약사항 및 특이사항:
+ *   - 점수 폭은 모델 재량이다. 이 값은 폭을 정하려는 게 아니라, 모델이 1000 같은 값을
+ *     내놨을 때 누적 점수가 한 턴에 날아가지 않게 막는 선이다
+ *   - 모델 출력은 신뢰 경계 밖이라 서버가 반드시 이 범위로 자른다
+ */
+export const CHAT_TURN_SCORE_LIMIT = 10;
+
+/**
+ * # MIN_RESULT_MESSAGES
+ * ---
+ * - 간단설명: 결과 리포트를 만들 수 있는 최소 메시지 수
+ * - 제약사항 및 특이사항:
+ *   - 사용자 발화 1건과 상대 응답 1건은 있어야 인용할 거리가 생긴다
+ */
+export const MIN_RESULT_MESSAGES = 2;
+
+/**
+ * # chatResultRequestSchema
+ * ---
+ * - 간단설명: 대화 결과 리포트 생성 API 요청 바디 검증 스키마
+ * - 제약사항 및 특이사항:
+ *   - context는 필수다. 상대 이름을 프롬프트에 주입하지 않으면 모델이 이름을 지어낸다
+ *   - grade는 고정 선택지로만 받는다. 문장 톤 분기에 쓰이며 프롬프트로도 들어간다
+ * ---
+ * @example
+ * chatResultRequestSchema.parse({ messages, context, grade: 'good' })
+ */
+export const chatResultRequestSchema = z.object({
+  /** 평가할 대화 전체 로그 */
+  messages: z
+    .array(chatMessageSchema)
+    .min(MIN_RESULT_MESSAGES)
+    .max(MAX_CHAT_MESSAGES),
+  /** 상대·상황 설정 */
+  context: chatRoleplayContextSchema,
+  /** 누적 점수로 판정된 등급 */
+  grade: z.enum(CHAT_GRADES),
+});
+
+export type ChatResultRequestSchema = z.infer<typeof chatResultRequestSchema>;
