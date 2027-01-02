@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { View, ScrollView, TextInput, Pressable } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { CHAT_CONTENT_MAX_LENGTH } from '@somedoc/schemas';
 import {
   useNavigation,
   useRoute,
@@ -165,6 +166,7 @@ function ChatRoomScreenBase() {
               placeholderTextColor={colorTokens.textPlaceholder}
               value={draft}
               onChangeText={setDraft}
+              maxLength={CHAT_CONTENT_MAX_LENGTH}
               editable={!isPending}
               onSubmitEditing={send}
             />

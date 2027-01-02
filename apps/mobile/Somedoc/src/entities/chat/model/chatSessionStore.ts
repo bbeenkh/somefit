@@ -1,13 +1,17 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { MAX_CHAT_TURN } from '@somedoc/schemas';
 import { STORAGE_KEYS, createId, encryptedStateStorage } from '@/shared/lib';
 import type {
   IChatMessageItem,
   IChatSession,
 } from '../types/chatSession.types';
 
-/** 한 대화에서 주고받을 수 있는 최대 턴 수 (내 메시지 기준) */
-export const MAX_CHAT_TURN = 10;
+/**
+ * 한 대화에서 주고받을 수 있는 최대 턴 수 (내 메시지 기준)
+ * - 서버 히스토리 상한과 같은 값을 써야 해서 @somedoc/schemas에 두고 여기서는 재노출만 한다
+ */
+export { MAX_CHAT_TURN };
 
 /**
  * # formatMessageTime
