@@ -12,7 +12,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ChatRoomScreen } from '@/pages/chat-room';
 import { usePartnerStore } from '@/entities/partner';
 import { useSituationStore } from '@/entities/situation';
-import { useChatSessionStore, MAX_CHAT_TURN } from '@/entities/chat';
+import {
+  useChatSessionStore,
+  getSessionScore,
+  MAX_CHAT_TURN,
+} from '@/entities/chat';
 import type { IProfileFields } from '@/shared/types';
 
 /** 테스트용 상대방 */
@@ -43,14 +47,14 @@ function renderScreen() {
 }
 
 /** /api/chat 성공 응답을 흉내낸다 */
-function mockReply(content: string) {
+function mockReply(content: string, score = 0) {
   global.fetch = jest.fn(() =>
     Promise.resolve({
       status: 200,
       json: () =>
         Promise.resolve({
           success: true,
-          data: { message: { role: 'model', content } },
+          data: { message: { role: 'model', content }, score },
         }),
     }),
   ) as unknown as typeof fetch;
@@ -323,6 +327,44 @@ describe('ChatRoomScreen', () => {
 
     expect(global.mockNavigation.navigate).toHaveBeenCalledWith('ChatResult', {
       sessionId,
+    });
+  });
+  describe('FB-41 AC-1 턴 점수 누적', () => {
+    it('응답에 실려 온 점수가 세션에 누적된다', async () => {
+      mockReply('오늘 카페 분위기 좋다', 7);
+      const sessionId = setupSession();
+
+      const screen = await renderScreen();
+      await sendMessage(screen, '안녕!');
+
+      await waitFor(() => {
+        expect(
+          useChatSessionStore.getState().findById(sessionId)?.messages,
+        ).toHaveLength(2);
+      });
+
+      const session = useChatSessionStore.getState().findById(sessionId);
+      expect(getSessionScore(session)).toBe((session?.startScore ?? 0) + 7);
+    });
+
+    it('전송이 실패하면 점수도 늘지 않는다', async () => {
+      const sessionId = setupSession();
+      const before = getSessionScore(
+        useChatSessionStore.getState().findById(sessionId),
+      );
+      mockFailure();
+
+      const screen = await renderScreen();
+      await sendMessage(screen, '안녕!');
+
+      await waitFor(() => {
+        expect(
+          useChatSessionStore.getState().findById(sessionId)?.messages,
+        ).toEqual([]);
+      });
+      expect(
+        getSessionScore(useChatSessionStore.getState().findById(sessionId)),
+      ).toBe(before);
     });
   });
 });

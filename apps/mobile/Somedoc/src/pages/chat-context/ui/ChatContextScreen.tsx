@@ -6,6 +6,7 @@ import {
   type NavigationProp,
   type RouteProp,
 } from '@react-navigation/native';
+import { GRADE_MIN_SCORE, RELATIONSHIP_START_SCORE } from '@somedoc/enums';
 import { Typography, Button, CardUI } from '@/shared/ui';
 import { withLayout } from '@/shared/ui/ScreenLayout';
 import { AppHeader } from '@/shared/ui/AppHeader';
@@ -31,7 +32,16 @@ function ChatContextScreenBase() {
   const partnerId = params?.partnerId ?? '';
 
   const startChat = (situationId: string) => {
-    const sessionId = createSession(partnerId, situationId);
+    const relationship = situations.find(
+      item => item.id === situationId,
+    )?.relationship;
+    // 상황의 관계 단계는 자유 문자열이라 선택지에 없는 값이 들어올 수 있다
+    const startScore =
+      (RELATIONSHIP_START_SCORE as Record<string, number>)[
+        relationship ?? ''
+      ] ?? GRADE_MIN_SCORE.neutral;
+
+    const sessionId = createSession(partnerId, situationId, startScore);
     navigation.navigate('ChatRoom', { sessionId });
   };
 

@@ -29,7 +29,7 @@ export class ChatController {
 
     return {
       success: true,
-      data: { message: response },
+      data: response,
     };
   }
 }

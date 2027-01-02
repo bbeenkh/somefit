@@ -38,10 +38,14 @@ export interface IChatRequest {
  * # IChatResponse
  * ---
  * - 간단설명: 챗봇 API 응답 데이터
+ * - 제약사항 및 특이사항:
+ *   - score는 이번 턴 하나의 증감분이지 누적 점수가 아니다. 누적은 클라이언트가 한다
  */
 export interface IChatResponse {
   /** AI 응답 메시지 */
   message: IChatMessage;
+  /** 이번 턴이 상대 호감도에 준 증감분 (모델이 매기고 서버가 범위를 자른다) */
+  score: number;
 }
 
 /**

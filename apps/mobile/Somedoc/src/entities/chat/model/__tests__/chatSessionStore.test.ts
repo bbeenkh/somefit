@@ -1,4 +1,13 @@
-import { useChatSessionStore, MAX_CHAT_TURN } from '../chatSessionStore';
+import {
+  CHAT_SCORE_MAX,
+  CHAT_SCORE_MIN,
+  GRADE_MIN_SCORE,
+} from '@somedoc/enums';
+import {
+  useChatSessionStore,
+  getSessionScore,
+  MAX_CHAT_TURN,
+} from '../chatSessionStore';
 
 /** 10턴을 채운다 (사용자 메시지 + 상대 응답 1쌍 = 1턴) */
 function playUntilCompleted(sessionId: string) {
@@ -188,5 +197,137 @@ describe('useChatSessionStore', () => {
 
     expect(useChatSessionStore.getState().findById(id)).toBeUndefined();
     expect(useChatSessionStore.getState().lastSessionId).toBeNull();
+  });
+});
+
+describe('누적 점수', () => {
+  beforeEach(() => {
+    useChatSessionStore.getState().clear();
+  });
+
+  it('시작값을 주면 그 점수에서 시작한다', () => {
+    const id = useChatSessionStore.getState().createSession('p1', 's1', 45);
+    const session = useChatSessionStore.getState().findById(id);
+
+    expect(session?.startScore).toBe(45);
+    expect(getSessionScore(session)).toBe(45);
+  });
+
+  it('시작값을 주지 않으면 중간 등급 점수에서 시작한다', () => {
+    const id = useChatSessionStore.getState().createSession('p1', 's1');
+
+    expect(getSessionScore(useChatSessionStore.getState().findById(id))).toBe(
+      GRADE_MIN_SCORE.neutral,
+    );
+  });
+
+  it('상대 응답에 실려 온 점수를 누적한다', () => {
+    const id = useChatSessionStore.getState().createSession('p1', 's1', 50);
+
+    useChatSessionStore
+      .getState()
+      .appendMessage(id, { text: '안녕', mine: true });
+    useChatSessionStore
+      .getState()
+      .appendMessage(id, { text: '안녕!', mine: false, score: 5 });
+    useChatSessionStore
+      .getState()
+      .appendMessage(id, { text: '뭐해', mine: true });
+    useChatSessionStore
+      .getState()
+      .appendMessage(id, { text: '바빠', mine: false, score: -2 });
+
+    expect(getSessionScore(useChatSessionStore.getState().findById(id))).toBe(
+      53,
+    );
+  });
+
+  it('점수가 없는 메시지는 누적 점수를 바꾸지 않는다', () => {
+    const id = useChatSessionStore.getState().createSession('p1', 's1', 50);
+
+    useChatSessionStore
+      .getState()
+      .appendMessage(id, { text: '안녕', mine: true });
+
+    expect(getSessionScore(useChatSessionStore.getState().findById(id))).toBe(
+      50,
+    );
+  });
+
+  it('누적 점수는 상한을 넘지 않는다', () => {
+    const id = useChatSessionStore.getState().createSession('p1', 's1', 95);
+
+    useChatSessionStore
+      .getState()
+      .appendMessage(id, { text: '최고야', mine: false, score: 50 });
+
+    expect(getSessionScore(useChatSessionStore.getState().findById(id))).toBe(
+      CHAT_SCORE_MAX,
+    );
+  });
+
+  it('누적 점수는 하한 아래로 내려가지 않는다', () => {
+    const id = useChatSessionStore.getState().createSession('p1', 's1', 5);
+
+    useChatSessionStore
+      .getState()
+      .appendMessage(id, { text: '최악이야', mine: false, score: -50 });
+
+    expect(getSessionScore(useChatSessionStore.getState().findById(id))).toBe(
+      CHAT_SCORE_MIN,
+    );
+  });
+
+  it('cancelLastMessage하면 그 메시지가 더한 점수도 되돌린다', () => {
+    const id = useChatSessionStore.getState().createSession('p1', 's1', 50);
+
+    useChatSessionStore
+      .getState()
+      .appendMessage(id, { text: '좋아', mine: false, score: 7 });
+    expect(getSessionScore(useChatSessionStore.getState().findById(id))).toBe(
+      57,
+    );
+
+    useChatSessionStore.getState().cancelLastMessage(id);
+
+    expect(getSessionScore(useChatSessionStore.getState().findById(id))).toBe(
+      50,
+    );
+  });
+
+  it('reset하면 점수가 시작값으로 돌아간다', () => {
+    const id = useChatSessionStore.getState().createSession('p1', 's1', 20);
+
+    useChatSessionStore
+      .getState()
+      .appendMessage(id, { text: '안녕', mine: true });
+    useChatSessionStore
+      .getState()
+      .appendMessage(id, { text: '반가워', mine: false, score: 9 });
+
+    useChatSessionStore.getState().reset(id);
+
+    expect(getSessionScore(useChatSessionStore.getState().findById(id))).toBe(
+      20,
+    );
+  });
+});
+
+describe('getSessionScore', () => {
+  it('세션이 없으면 중간 등급 점수를 돌려준다', () => {
+    expect(getSessionScore(undefined)).toBe(GRADE_MIN_SCORE.neutral);
+  });
+
+  it('점수가 없는 옛 세션은 중간 등급 점수로 본다', () => {
+    expect(
+      getSessionScore({
+        id: 'old',
+        partnerId: 'p1',
+        situationId: 's1',
+        messages: [],
+        turn: 0,
+        completed: true,
+      }),
+    ).toBe(GRADE_MIN_SCORE.neutral);
   });
 });
